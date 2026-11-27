@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>FISH Sayacı</title>
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["overlay", "full-access"]}</script>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#05070a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="FISH Sayacı">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+/* VOICE: klinik, sakin, karanlık oda — göz mikroskopta, ekran onay ve kayıt için
+   IDEA: floresan mikroskop ekranı + laboratuvar rapor formu
+   PICTURE: ortada dev sayaçlar; rapor beyaz A4 kağıt
+   COLOUR and TYPE: siyaha yakın zemin, FITC yeşili, Texas Red; CISH'te gri-siyah; sistem fontu, tabular rakam
+   LAYOUT: üst araç çubuğu, ortada sayım alanı, sağdan paneller, raporda tam ekran kağıt */
+:root{color-scheme:dark;--bg:#05070a;--panel:#0d1116;--line:#1c232b;--ink:#c3ccd5;--mut:#66727e;--g:#39d98a;--r:#ff5c5c;--k:#c9ced6;--y:#e8b54a;--acc:#7fb0ff;--warn:#e8b54a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+#root{height:100%;display:flex;flex-direction:column}
+header{padding-top:max(7px,env(safe-area-inset-top))!important;display:flex;align-items:center;gap:6px;padding:7px 10px;border-bottom:1px solid var(--line);flex-wrap:wrap;background:var(--panel)}
+header h1{font-size:15px;margin:0 6px 0 2px;font-weight:600}
+.sp{flex:1}
+input,select,textarea{font:inherit;font-size:15px;background:#0a0e13;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 8px;width:100%}
+textarea{min-height:58px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+button{font:inherit;font-size:13px;background:#131a21;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:0 10px;min-height:34px;cursor:pointer;white-space:nowrap}
+button:hover{background:#18212a}
+button.on{border-color:var(--warn);color:var(--warn)}
+button.pri{border-color:var(--acc);color:var(--acc)}
+button.dan{color:#ff8a8a}
+.casebtn{max-width:min(520px,45vw);overflow:hidden;text-overflow:ellipsis;text-align:left;color:var(--ink)}
+.casebtn small{color:var(--mut)}
+#zone{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.8vh;padding:14px;cursor:crosshair}
+.cellno{font-variant-numeric:tabular-nums;color:var(--mut);font-size:clamp(17px,2.6vw,26px);text-align:center}
+.cellno b{color:var(--ink);font-size:clamp(32px,5.5vw,60px);font-weight:600}
+.big{display:flex;gap:clamp(18px,6vw,100px);align-items:flex-end;flex-wrap:wrap;justify-content:center}
+.cnt{text-align:center}
+.cnt .v{font-size:clamp(78px,17vw,210px);line-height:1;font-weight:700;font-variant-numeric:tabular-nums;transition:transform .08s,filter .08s}
+.big.ba .cnt .v{font-size:clamp(54px,10vw,130px)}
+.cnt .l{font-size:14px;color:var(--mut);margin-top:4px}
+.cnt .l b{color:var(--ink);font-weight:500}
+.cnt.dim .v{opacity:.18}
+.v.flash{transform:scale(1.08);filter:brightness(1.6)}
+.bar{width:min(640px,90%);height:6px;background:#11161c;border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+.bar.done i{background:var(--g)}
+.sum{display:flex;gap:8px 26px;flex-wrap:wrap;justify-content:center;font-variant-numeric:tabular-nums}
+.sum div{text-align:center}.sum small{display:block;color:var(--mut);font-size:12px}.sum b{font-size:21px;font-weight:600}
+#res{min-height:40px;text-align:center;max-width:760px}
+#res b{font-size:18px}#res small{display:block;color:var(--mut);font-size:13px}
+#res .warn{color:var(--warn);font-size:13px;display:block;margin-top:2px}
+.pos{color:#ff8080}.neg{color:#7fd8a8}.eq{color:var(--warn)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:840px;min-height:24px}
+.chip{font-size:13px;padding:2px 7px;border:1px solid var(--line);border-radius:10px;color:var(--mut);font-variant-numeric:tabular-nums}
+#paused{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,7,10,.72);font-size:28px;color:var(--warn);letter-spacing:1px;pointer-events:none}
+#zone.ps #paused{display:flex}
+#lockhint{position:absolute;top:6px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--mut);display:none}
+#zone.lk #lockhint{display:block}
+footer{padding-bottom:max(6px,env(safe-area-inset-bottom))!important;padding:6px 12px;border-top:1px solid var(--line);font-size:12px;color:var(--mut);display:flex;gap:4px 16px;flex-wrap:wrap;background:var(--panel)}
+footer span b{color:var(--ink);font-weight:500}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--panel);border-left:1px solid var(--line);transform:translateX(100%);transition:transform .18s;display:flex;flex-direction:column;z-index:5;user-select:text}
+.drawer.wide{width:min(720px,100%)}
+.drawer.open{transform:none}
+.drawer h2{font-size:15px;margin:0;padding:10px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.drawer .body{overflow:auto;padding:8px 14px 28px;flex:1}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}
+th,td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right}
+th{color:var(--mut);font-weight:500;font-size:12px}
+td button{min-height:26px;padding:0 7px}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px;align-items:center;margin:7px 0}
+.row label{color:var(--mut);font-size:13px}
+.row.top{align-items:start}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px}
+.sec{margin:16px 0 4px;font-size:12px;color:var(--acc);border-top:1px solid var(--line);padding-top:10px}
+.sec:first-child{border-top:0;padding-top:0;margin-top:6px}
+.note{font-size:12px;color:var(--mut);margin:4px 0}
+.chk{display:flex;align-items:center;gap:8px}.chk input{width:auto}
+.bind{border-top:1px solid var(--line);padding:7px 0}
+.bind .n{font-size:13px;margin-bottom:4px}
+.bk{display:inline-flex;align-items:center;gap:4px;font-size:12px;border:1px solid var(--line);border-radius:10px;padding:2px 4px 2px 8px;margin:2px 4px 2px 0}
+.bk button{min-height:20px;padding:0 5px;border:0;background:none;color:var(--mut)}
+.add{min-height:26px;font-size:12px}
+.rec{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}
+.rec.cur{border-color:var(--acc)}
+.rec .t{font-weight:600;font-size:14px}.rec .d{font-size:12px;color:var(--mut)}
+.rec .btns{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.rec .btns button{min-height:28px;font-size:12px}
+.tag{font-size:11px;border:1px solid var(--line);border-radius:8px;padding:0 6px;margin-left:6px;color:var(--mut)}
+#assign,#confirm{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:20;font-size:22px;text-align:center;padding:20px}
+#assign.open,#confirm.open{display:flex}
+#confirm>div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;max-width:380px;font-size:15px;text-align:left}
+#confirm p{margin:0 0 14px}
+#toast{position:fixed;bottom:44px;left:50%;transform:translateX(-50%);background:#1b242d;border:1px solid var(--line);padding:8px 14px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30;max-width:90vw}
+#toast.show{opacity:1}
+/* rapor */
+#repModal{position:fixed;inset:0;background:#2a2f35;z-index:15;display:none;flex-direction:column;user-select:text}
+#repModal.open{display:flex}
+.rtool{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line);align-items:center}
+.rscroll{flex:1;overflow:auto;padding:20px}
+#paper{background:#fff;color:#111;width:min(210mm,100%);margin:0 auto;padding:16mm 15mm;box-shadow:0 4px 30px rgba(0,0,0,.4);font:11pt/1.45 "Segoe UI",Calibri,Arial,sans-serif}
+#paper h1{font-size:15pt;margin:0;text-align:center}
+#paper h2{font-size:12pt;margin:2px 0 12px;text-align:center;font-weight:500;color:#333}
+#paper h3{font-size:10.5pt;margin:14px 0 4px;border-bottom:1px solid #999;padding-bottom:2px;text-transform:none}
+#paper table{font-size:10.5pt;color:#111}
+#paper td,#paper th{border:1px solid #bbb;text-align:left;padding:3px 6px;vertical-align:top}
+#paper th{color:#333;background:#f1f1f1;font-weight:600;width:24%}
+#paper .num td{text-align:right}#paper .num td:first-child{text-align:left}
+#paper .res{border:2px solid #111;padding:8px 10px;margin:10px 0;font-size:12.5pt;font-weight:700}
+#paper .res small{display:block;font-size:10pt;font-weight:400;margin-top:3px}
+#paper .crit{font-size:9.5pt;color:#444}
+#paper .sign{margin-top:22px;display:flex;justify-content:space-between;font-size:10.5pt}
+#paper .pre{white-space:pre-wrap}
+/* küçük pencere */
+body.mini header h1,body.mini .casebtn,body.mini #bRep,body.mini #bRec,body.mini #bList,body.mini #bSet,body.mini #bFull,body.mini #bNew,body.mini footer,body.mini .chips,body.mini #res small,body.mini #res .warn,body.mini #lockhint{display:none}
+body.mini header{padding:4px 6px}body.mini button{min-height:28px;font-size:12px;padding:0 7px}
+body.mini #zone{gap:4px;padding:4px}
+body.mini .cnt .v{font-size:clamp(44px,22vh,120px)}body.mini .big.ba .cnt .v{font-size:clamp(30px,13vh,70px)}
+body.mini .cellno{font-size:13px}body.mini .cellno b{font-size:26px}
+body.mini .sum{gap:3px 12px}body.mini .sum b{font-size:15px}body.mini .sum small{font-size:11px}
+body.mini #res{min-height:0}body.mini #res b{font-size:13px}
+#zone{touch-action:none;-webkit-touch-callout:none}
+#zone>*{pointer-events:none}#zone .ui{pointer-events:auto}
+#tz{position:absolute;inset:0;pointer-events:none;display:none}
+body.touch #tz{display:block}
+#tz .mid{position:absolute;top:6%;bottom:6%;left:50%;border-left:2px dashed #17202a}
+#tz span{position:absolute;bottom:8px;font-size:12px;color:var(--mut);width:50%;text-align:center}
+#tz .tl{left:0}#tz .tr{right:0}
+#heard{min-height:20px;font-size:14px;color:var(--mut);text-align:center;max-width:90vw}
+#heard .ok{color:var(--ink)}#heard .bad{color:var(--warn)}#heard .par{opacity:.6}
+#bMic.on{border-color:var(--r);color:var(--r)}
+#bMenu{display:none}
+#dMenu .body button{display:block;width:100%;margin:6px 0;min-height:46px;font-size:15px;text-align:left}
+@media(max-width:700px){header h1{display:none}.grid2{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:120px minmax(0,1fr)}
+  header .wide{display:none}#bMenu{display:inline-block}header button{min-height:40px}
+  .casebtn{max-width:40vw}#zone{padding:6px;gap:1.2vh}
+  .cnt .v{font-size:clamp(70px,26vw,200px)}.big.ba{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;width:100%}.big.ba .cnt .v{font-size:clamp(38px,13vw,110px)}.big.ba .cnt .l{font-size:12px}
+  .sum{gap:4px 16px}.sum b{font-size:18px}footer{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.v,.drawer,.bar i{transition:none}}
+@media print{
+  @page{size:A4;margin:0}
+  html,body{height:auto;overflow:visible;background:#fff}
+  #root,.drawer,#toast,#assign,#confirm,.rtool{display:none!important}
+  #repModal{position:static;display:block!important;background:#fff}
+  .rscroll{padding:0;overflow:visible}
+  #paper{box-shadow:none;width:auto;margin:0}
+}
+</style>
+</head>
+<body>
+<div id="root">
+<header class="ui">
+  <h1>FISH Sayacı</h1>
+  <button id="bCase" class="casebtn" title="Olgu bilgileri"></button>
+  <span class="sp"></span>
+  <button id="bInstall" class="pri" hidden>Uygulama olarak yükle</button>
+  <button id="bPause" class="wide" title="Sayımı duraklat / devam">Duraklat</button>
+  <button id="bUndo" title="Son işlemi geri al">Geri al</button>
+  <button id="bMic" hidden title="Sesli komut: '2 yeşil 3 kırmızı yeni hücre', 'geri al'">Ses</button>
+  <button id="bRep" class="wide" title="Raporu göster, yazdır, kaydet">Rapor</button>
+  <button id="bRec" class="wide" title="Kayıtlı olgular">Kayıtlar</button>
+  <button id="bList" class="wide">Hücreler</button>
+  <button id="bSet" class="wide">Ayarlar</button>
+  <button id="bFull" class="wide" title="Tam ekran">Tam ekran</button>
+  <button id="bMini" class="wide" hidden title="Her zaman üstte kalan küçük pencere">Küçük pencere</button>
+  <button id="bNew" class="pri wide">Yeni olgu</button>
+  <button id="bMenu">Menü</button>
+</header>
+<main id="zone">
+  <div id="lockhint">İmleç kilitli — çıkmak için Esc</div>
+  <div class="cellno" id="cellno"></div>
+  <div class="big" id="big"></div>
+  <div class="bar" id="bar"><i></i></div>
+  <div class="sum" id="sum"></div>
+  <div id="res"></div>
+  <div id="heard"></div>
+  <div class="chips" id="chips"></div>
+  <div id="tz"><div class="mid"></div><span class="tl" id="tzl"></span><span class="tr" id="tzr"></span></div>
+  <div id="paused">DURAKLATILDI</div>
+</main>
+<footer id="hint"></footer>
+</div>
+
+<aside class="drawer wide ui" id="dCase">
+  <h2>Olgu bilgileri <span><button data-close="dCase" class="pri">Tamam</button></span></h2>
+  <div class="body" id="caseForm"></div>
+</aside>
+
+<aside class="drawer ui" id="dMenu">
+  <h2>Menü <button data-close="dMenu">Kapat</button></h2>
+  <div class="body">
+    <button data-proxy="bNew" class="pri">Yeni olgu</button>
+    <button data-proxy="bCase">Olgu bilgileri</button>
+    <button data-proxy="bPause">Duraklat / devam</button>
+    <button data-proxy="bRep">Rapor</button>
+    <button data-proxy="bRec">Kayıtlar</button>
+    <button data-proxy="bList">Sayılan hücreler</button>
+    <button data-proxy="bSet">Ayarlar</button>
+    <button data-proxy="bFull">Tam ekran</button>
+    <p class="note" id="menuHelp"></p>
+  </div>
+</aside>
+
+<aside class="drawer ui" id="dList">
+  <h2>Sayılan hücreler <button data-close="dList">Kapat</button></h2>
+  <div class="body">
+    <p style="margin:0 0 8px"><button id="bTsv">Tabloyu kopyala (Excel'e yapıştır)</button></p>
+    <table><thead id="th"></thead><tbody id="tb"></tbody></table>
+  </div>
+</aside>
+
+<aside class="drawer wide ui" id="dRec">
+  <h2>Kayıtlar <button data-close="dRec">Kapat</button></h2>
+  <div class="body">
+    <div class="grid2"><input type="search" id="recQ" placeholder="Ara: rapor no, hasta, blok, kurum, prob…" autocomplete="off">
+      <select id="recF"><option value="">Tüm olgular</option><option value="devam">Devam edenler</option><option value="tamam">Sonuçlananlar</option></select></div>
+    <p class="note" id="recInfo"></p>
+    <p style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0"><button id="bRecTsv">Listeyi kopyala (Excel)</button><button id="bRecDir" hidden>Kayıt klasörünü aç</button><button id="bExp">Yedek al (dışa aktar)</button><button id="bImp">Yedek yükle (içe aktar)</button><input type="file" id="fImp" accept=".json,application/json" hidden></p>
+    <p class="note">Telefondaki kayıtları bilgisayardaki programa taşımak için: telefonda "Yedek al", dosyayı bilgisayara gönder, programda "Yedek yükle".</p>
+    <div id="recList"></div>
+  </div>
+</aside>
+
+<aside class="drawer ui" id="dSet">
+  <h2>Ayarlar <button data-close="dSet">Kapat</button></h2>
+  <div class="body">
+    <div class="sec">Sayım</div>
+    <div class="row"><label for="sBulk">Shift ile ekleme</label><input type="number" id="sBulk" min="2" max="50" title="Shift basılıyken sinyal tuşu bu kadar ekler (küme)"></div>
+    <div class="row"><label for="sEmpty">Boş hücre</label><select id="sEmpty"><option value="0">Kabul etme (uyarı sesi)</option><option value="1">Kabul et</option></select></div>
+    <div class="row"><label for="sDeg">Varsayılan değerlendiren</label><input type="text" id="sDeg" placeholder="örn. Dr. Ad Soyad"></div>
+    <div class="sec">Ses ve ekran</div>
+    <div class="row"><label for="sSnd">Ses</label><select id="sSnd"><option value="1">Açık</option><option value="0">Kapalı</option></select></div>
+    <div class="row"><label for="sVol">Ses düzeyi</label><input type="range" id="sVol" min="0" max="100"></div>
+    <div class="row"><label for="sSpk">Sesli okuma</label><select id="sSpk"><option value="0">Sadece hedefte</option><option value="1">Her hücrede numara</option><option value="2">Her hücrede sayılar</option><option value="-1">Kapalı</option></select></div>
+    <div class="row"><label for="sVib">Titreşim</label><select id="sVib"><option value="1">Açık (Android)</option><option value="0">Kapalı</option></select></div>
+    <div class="row"><label for="sLock">İmleci kilitle</label><select id="sLock"><option value="1">Açık (önerilir)</option><option value="0">Kapalı</option></select></div>
+    <div class="row"><label for="sBri">Parlaklık</label><input type="range" id="sBri" min="25" max="100"></div>
+    <div id="rowDir" hidden>
+      <div class="sec">Kayıt klasörü</div>
+      <div class="row"><label for="sDir">Klasör</label><input type="text" id="sDir"></div>
+      <p class="note">Kayıtlar <b>kayitlar.json</b> dosyasında tutulur. Sonuçlanan her olgu ayrıca CSV olarak yazılır ve <b>ozet.csv</b> güncellenir.</p>
+      <p><button id="bOpenDir">Klasörü aç</button></p>
+    </div>
+    <div class="sec">Tuş atamaları</div>
+    <div id="binds"></div>
+    <p><button id="bDefBind">Varsayılan tuşlara dön</button></p>
+  </div>
+</aside>
+
+<div id="repModal" class="ui">
+  <div class="rtool">
+    <b style="margin-right:auto">Rapor önizleme</b>
+    <button id="rFin" class="pri">Sonuçlandır ve kaydet</button>
+    <button id="rPrint">Yazdır / PDF</button>
+    <button id="rCopy">Metni kopyala</button>
+    <button id="rEdit">Olgu bilgileri</button>
+    <button id="rClose">Kapat</button>
+  </div>
+  <div class="rscroll"><div id="paper"></div></div>
+</div>
+
+<div id="assign" class="ui"><div>Atamak istediğin tuşa bas<br>veya fare tuşuna tıkla<br><small style="color:var(--mut);font-size:14px">Esc: iptal</small></div></div>
+<div id="confirm" class="ui"><div><p id="cfText"></p><button id="cfYes" class="pri">Evet</button> <button id="cfNo">Vazgeç</button></div></div>
+<div id="toast"></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = (x,d=2) => (x==null||!isFinite(x)) ? '—' : x.toFixed(d).replace('.',',');
+const pad = n => String(n).padStart(2,'0');
+const today = () => { const d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); };
+const trDate = s => { if(!s) return ''; const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(s); return m? m[3]+'.'+m[2]+'.'+m[1] : s; };
+const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+/* ================= PROB KATALOĞU ================= */
+const BA_NOTE='Pozitif hücre: ayrık (≥2 sinyal çapı) ve/veya izole 3′ sinyal.';
+const PROBES=[
+ {id:'her2_meme',grp:'Amplifikasyon',ad:'HER2 (ERBB2) / CEP17 — meme',tip:'ratio',kural:'her2meme',hedef:'HER2',kontrol:'CEP17',hucre:20,oranEsik:2,ihc:1},
+ {id:'her2_mide',grp:'Amplifikasyon',ad:'HER2 (ERBB2) / CEP17 — mide / GÖB',tip:'ratio',kural:'her2mide',hedef:'HER2',kontrol:'CEP17',hucre:20,oranEsik:2,ihc:1},
+ {id:'mdm2',grp:'Amplifikasyon',ad:'MDM2 / CEP12',tip:'ratio',kural:'amp',hedef:'MDM2',kontrol:'CEP12',hucre:50,oranEsik:2},
+ {id:'egfr',grp:'Amplifikasyon',ad:'EGFR / CEP7',tip:'ratio',kural:'amp',hedef:'EGFR',kontrol:'CEP7',hucre:50,oranEsik:2},
+ {id:'met',grp:'Amplifikasyon',ad:'MET / CEP7',tip:'ratio',kural:'amp',hedef:'MET',kontrol:'CEP7',hucre:50,oranEsik:2,ortEsik:5},
+ {id:'myc_amp',grp:'Amplifikasyon',ad:'MYC / CEP8',tip:'ratio',kural:'amp',hedef:'MYC',kontrol:'CEP8',hucre:50,oranEsik:2},
+ {id:'ccnd1',grp:'Amplifikasyon',ad:'CCND1 / CEP11',tip:'ratio',kural:'amp',hedef:'CCND1',kontrol:'CEP11',hucre:50,oranEsik:2},
+ {id:'fgfr2',grp:'Amplifikasyon',ad:'FGFR2 / CEP10',tip:'ratio',kural:'amp',hedef:'FGFR2',kontrol:'CEP10',hucre:50,oranEsik:2},
+ {id:'del1p',grp:'Delesyon',ad:'1p36 / 1q25',tip:'ratio',kural:'del',hedef:'1p36',kontrol:'1q25',hucre:100,oranEsik:0.8},
+ {id:'del19q',grp:'Delesyon',ad:'19q13 / 19p13',tip:'ratio',kural:'del',hedef:'19q13',kontrol:'19p13',hucre:100,oranEsik:0.8},
+ {id:'cdkn2a',grp:'Delesyon',ad:'CDKN2A (p16) / CEP9',tip:'ratio',kural:'del',hedef:'CDKN2A',kontrol:'CEP9',hucre:100,oranEsik:0.8},
+ {id:'alk',grp:'Break-apart',ad:'ALK break-apart (akciğer)',tip:'ba',kural:'alk',gen:'ALK',hucre:50,yuzdeEsik:15},
+ {id:'ros1',grp:'Break-apart',ad:'ROS1 break-apart',tip:'ba',kural:'ba',gen:'ROS1',hucre:50,yuzdeEsik:15},
+ {id:'ret',grp:'Break-apart',ad:'RET break-apart',tip:'ba',kural:'ba',gen:'RET',hucre:50,yuzdeEsik:15},
+ {id:'ewsr1',grp:'Break-apart',ad:'EWSR1 break-apart',tip:'ba',kural:'ba',gen:'EWSR1',hucre:50,yuzdeEsik:15},
+ {id:'ss18',grp:'Break-apart',ad:'SS18 (SYT) break-apart',tip:'ba',kural:'ba',gen:'SS18',hucre:50,yuzdeEsik:15},
+ {id:'ddit3',grp:'Break-apart',ad:'DDIT3 (CHOP) break-apart',tip:'ba',kural:'ba',gen:'DDIT3',hucre:50,yuzdeEsik:15},
+ {id:'fus',grp:'Break-apart',ad:'FUS break-apart',tip:'ba',kural:'ba',gen:'FUS',hucre:50,yuzdeEsik:15},
+ {id:'foxo1',grp:'Break-apart',ad:'FOXO1 break-apart',tip:'ba',kural:'ba',gen:'FOXO1',hucre:50,yuzdeEsik:15},
+ {id:'usp6',grp:'Break-apart',ad:'USP6 break-apart',tip:'ba',kural:'ba',gen:'USP6',hucre:50,yuzdeEsik:15},
+ {id:'tfe3',grp:'Break-apart',ad:'TFE3 break-apart',tip:'ba',kural:'ba',gen:'TFE3',hucre:50,yuzdeEsik:15},
+ {id:'etv6',grp:'Break-apart',ad:'ETV6 break-apart',tip:'ba',kural:'ba',gen:'ETV6',hucre:50,yuzdeEsik:15},
+ {id:'maml2',grp:'Break-apart',ad:'MAML2 break-apart',tip:'ba',kural:'ba',gen:'MAML2',hucre:50,yuzdeEsik:15},
+ {id:'myc_ba',grp:'Break-apart',ad:'MYC break-apart (lenfoma)',tip:'ba',kural:'ba',gen:'MYC',hucre:100,yuzdeEsik:10},
+ {id:'bcl2',grp:'Break-apart',ad:'BCL2 break-apart',tip:'ba',kural:'ba',gen:'BCL2',hucre:100,yuzdeEsik:10},
+ {id:'bcl6',grp:'Break-apart',ad:'BCL6 break-apart',tip:'ba',kural:'ba',gen:'BCL6',hucre:100,yuzdeEsik:10},
+ {id:'ozel_amp',grp:'Özel',ad:'Özel — oran (amplifikasyon)',tip:'ratio',kural:'amp',hedef:'Hedef',kontrol:'Kontrol',hucre:50,oranEsik:2,ozel:1},
+ {id:'ozel_del',grp:'Özel',ad:'Özel — oran (delesyon)',tip:'ratio',kural:'del',hedef:'Hedef',kontrol:'Kontrol',hucre:100,oranEsik:0.8,ozel:1},
+ {id:'ozel_ba',grp:'Özel',ad:'Özel — break-apart',tip:'ba',kural:'ba',gen:'Gen',hucre:50,yuzdeEsik:15,ozel:1}
+];
+const probeById = id => PROBES.find(p=>p.id===id) || PROBES[0];
+const ORGAN=['Meme','Mide','Gastroözofageal bileşke','Özofagus','Akciğer','Beyin','Yumuşak doku','Kemik','Lenf nodu','Tükürük bezi','Tiroid','Böbrek','Kolon','Rektum','Over','Endometrium','Serviks','Karaciğer','Pankreas','Prostat','Mesane','Deri','Plevra','Metastaz'];
+const BIYOPSI=['İğne (tru-cut) biyopsi','Eksizyonel biyopsi','İnsizyonel biyopsi','Endoskopik biyopsi','Bronkoskopik biyopsi','Rezeksiyon materyali','Metastaz biyopsisi','Sitoloji hücre bloğu','Konsültasyon bloğu'];
+const KIT=['Abbott Vysis','ZytoVision ZytoLight','ZytoVision ZytoDot (CISH)','Leica Kreatech','Roche Ventana INFORM Dual ISH','Agilent Dako IQFISH','Cytocell','Empire Genomics'];
+
+/* ================= AYARLAR / VERİ ================= */
+const ACT={c1:'Kanal 1 sinyal · Break-apart: normal hücre',c2:'Kanal 2 sinyal · Break-apart: ayrık hücre',next:'Yeni hücre · Break-apart: izole 3′ hücre',c4:'Break-apart: diğer / atipik hücre',undo:'Geri al',pause:'Duraklat / devam'};
+const DEF_BIND={c1:['M0','K:Space','K:Numpad1'],c2:['M2','K:Enter','K:NumpadEnter','K:Numpad2'],next:['M1','K:KeyN','K:Numpad0'],c4:['M4','K:Numpad3','K:KeyA'],undo:['M3','K:Backspace','K:KeyZ','K:NumpadDecimal'],pause:['K:KeyP']};
+const DEF={bulk:5,empty:0,sound:1,vol:60,spk:0,vib:1,lock:1,bri:100,deg:'',saveDir:'~/Documents/FISH-Sayimlari',mini:false,bind:DEF_BIND};
+const SKEY='fishSayaci_v2_set', DBKEY='fishSayaci_v2_db';
+let S=JSON.parse(JSON.stringify(DEF));
+let db={ver:2,cases:[],current:null};
+try{ const s=JSON.parse(localStorage.getItem(SKEY)||'null'); if(s) Object.assign(S,s); }catch(e){}
+try{ const d=JSON.parse(localStorage.getItem(DBKEY)||'null'); if(d&&Array.isArray(d.cases)) db=d; }catch(e){}
+for(const a in DEF_BIND) if(!Array.isArray(S.bind[a])) S.bind[a]=DEF_BIND[a].slice();
+const saveSet=()=>{ try{ localStorage.setItem(SKEY,JSON.stringify(S)); }catch(e){} };
+let dbT=null, fileT=null, desk=null, fileReady=false, listening=false, touchUsed=false;
+function saveDb(now){
+  clearTimeout(dbT);
+  const w=()=>{ try{ localStorage.setItem(DBKEY,JSON.stringify(db)); }catch(e){} };
+  if(now) w(); else dbT=setTimeout(w,250);
+  scheduleFile();
+}
+
+function newCase(from){
+  const p=from?from.p:Object.assign({},PROBES[0]);
+  return {id:uid(),olus:new Date().toISOString(),gunc:new Date().toISOString(),durum:'devam',
+    m:{kurum:from?from.m.kurum:'',degerlendiren:(from&&from.m.degerlendiren)||S.deg||'',kit:from?from.m.kit:'',tarih:today()},
+    yontem:from?from.yontem:'FISH',p:JSON.parse(JSON.stringify(p)),tek:from?!!from.tek:false,hk:from?from.hk:2,cells:[],cur:{a:0,b:0}};
+}
+function isEmptyRaw(c){ return !(c.cells&&c.cells.length) && !(c.m&&(c.m.raporNo||c.m.hasta||c.m.blok)); }
+/* v1'den taşıma */
+try{
+  const v1=JSON.parse(localStorage.getItem('fishSayaci_v1')||'null');
+  if(v1 && !localStorage.getItem(SKEY)){
+    const o=v1.S||{};
+    ['bulk','empty','sound','vol','spk','lock','bri','saveDir'].forEach(k=>{ if(o[k]!=null) S[k]=o[k]; });
+    if(o.bind){ S.bind={c1:o.bind.green||DEF_BIND.c1,c2:o.bind.red||DEF_BIND.c2,next:o.bind.next||DEF_BIND.next,c4:DEF_BIND.c4.filter(k=>![].concat(...Object.values(o.bind)).includes(k)),undo:o.bind.undo||DEF_BIND.undo,pause:o.bind.pause||DEF_BIND.pause}; }
+    const st=v1.st;
+    if(st && st.cells && st.cells.length && !db.cases.some(x=>x.cells&&x.cells.length)){
+      const c=newCase(); c.m.raporNo=o.caseId||'';
+      if(o.mode!=='her2'){ c.p=JSON.parse(JSON.stringify(probeById('ozel_amp'))); c.p.hedef=o.rName||'Kırmızı'; c.p.kontrol=o.gName||'Yeşil'; }
+      c.hk = o.ratio==='gr'?1:2;
+      c.cells=st.cells.map(x=>({a:x.g,b:x.r})); c.cur={a:st.cur.g||0,b:st.cur.r||0};
+      db.cases=db.cases.filter(x=>!isEmptyRaw(x)); db.cases.push(c); db.current=c.id;
+    }
+    saveSet(); saveDb(true);
+  }
+}catch(e){}
+
+let C = db.cases.find(c=>c.id===db.current);
+if(!C){ C=newCase(db.cases[db.cases.length-1]); db.cases.push(C); db.current=C.id; saveDb(true); }
+const isEmpty = c => !c.cells.length && !c.cur.a && !c.cur.b && !c.m.raporNo && !c.m.hasta && !c.m.blok;
+
+/* ================= SES ================= */
+let ac;
+function actx(){ if(!ac){ try{ ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(ac&&ac.state==='suspended') ac.resume(); return ac; }
+function tone(f,d=.07,w=0,type='sine'){
+  if(!+S.sound) return; const c=actx(); if(!c) return;
+  const o=c.createOscillator(), g=c.createGain(), t=c.currentTime+w, v=.35*S.vol/100;
+  o.type=type; o.frequency.value=f;
+  g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(Math.max(v,.0002),t+.005); g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g).connect(c.destination); o.start(t); o.stop(t+d+.03);
+}
+function vib(p){ if(!+S.vib||!touchUsed) return; try{ navigator.vibrate&&navigator.vibrate(p); }catch(e){} }
+const SND={c1:()=>{tone(1100,.06);vib(25);},c2:()=>{tone(520,.09,0,'triangle');vib([25,60,25]);},next:()=>{tone(700,.06);tone(1050,.08,.08);vib(90);},c4:()=>{tone(820,.08,0,'square');vib([15,40,15,40,15]);},
+  undo:()=>{tone(420,.07);tone(260,.11,.08);vib(200);},err:()=>{tone(140,.22,0,'square');vib([60,50,60,50,60]);},target:()=>{tone(880,.1);tone(1100,.1,.12);tone(1320,.18,.24);vib([100,80,100,80,250]);},pause:()=>{tone(330,.12);vib(120);}};
+function speak(t){ if(!+S.sound||+S.spk<0||listening) return; try{ const u=new SpeechSynthesisUtterance(t); u.lang='tr-TR'; u.volume=Math.min(1,S.vol/100+.2); speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){} }
+
+/* ================= HESAP VE YORUM ================= */
+function chColor(c,ch){ return c.yontem==='CISH' ? (ch===1?'siyah':'kırmızı') : (ch===1?'yeşil':'kırmızı/turuncu'); }
+function chCss(c,ch){ return ch===1 ? (c.yontem==='CISH'?'var(--k)':'var(--g)') : 'var(--r)'; }
+function chName(c,ch){ return ch===c.hk ? c.p.hedef : c.p.kontrol; }
+function stats(c){
+  const n=c.cells.length;
+  if(c.p.tip==='ba'){ const k={n:0,s:0,i:0,x:0}; c.cells.forEach(x=>{ if(k[x.k]!=null) k[x.k]++; }); const pos=k.s+k.i; return {n,k,pos,pct:n?pos/n*100:null}; }
+  let T=0,K=0,tmin=null,tmax=null,kmin=null,kmax=null,del=0;
+  c.cells.forEach(x=>{ const t=c.hk===1?x.a:x.b, k=c.hk===1?x.b:x.a; T+=t; K+=k;
+    tmin=tmin==null?t:Math.min(tmin,t); tmax=tmax==null?t:Math.max(tmax,t); kmin=kmin==null?k:Math.min(kmin,k); kmax=kmax==null?k:Math.max(kmax,k); if(t<k) del++; });
+  return {n,T,K,mT:n?T/n:null,mK:n&&!c.tek?K/n:null,q:(!c.tek&&K)?T/K:null,tmin,tmax,kmin,kmax,delPct:n?del/n*100:null};
+}
+function interpret(c,s){
+  const p=c.p; if(!s.n) return null;
+  const on=s.n<p.hucre, ihc=c.m.ihc||'';
+  const R=(sonuc,d,acik,ek)=>Object.assign({sonuc,d,acik,on,uyari:'',krit:''},ek||{});
+  if(p.tip==='ba'){
+    const pct=s.pct, g=p.gen;
+    if(p.kural==='alk'){
+      const krit='Vysis ALK break-apart ölçütü: ilk 50 hücrede pozitif hücre <%10 negatif, >%50 pozitif; %10–50 belirsiz → ikinci okuyucu 50 hücre daha; toplam 100 hücrede ≥%15 pozitif. '+BA_NOTE;
+      if(s.n>=100) return pct>=15 ? R(g+' REARANJMANI POZİTİF','pos','100 hücrede pozitif hücre oranı %'+fmt(pct,1)+' (≥%15).',{krit}) : R(g+' rearanjmanı saptanmadı (negatif)','neg','100 hücrede pozitif hücre oranı %'+fmt(pct,1)+' (<%15).',{krit});
+      if(pct<10) return R(g+' rearanjmanı saptanmadı (negatif)','neg','Pozitif hücre oranı %'+fmt(pct,1)+' (<%10).',{krit});
+      if(pct>50) return R(g+' REARANJMANI POZİTİF','pos','Pozitif hücre oranı %'+fmt(pct,1)+' (>%50).',{krit});
+      return R('BELİRSİZ — ikinci okuyucu sayımı gerekli','eq','Pozitif hücre oranı %'+fmt(pct,1)+' (%10–50).',{krit,uyari:s.n>=50?'İkinci okuyucu 50 hücre daha saymalı; sonuç 100 hücre üzerinden ≥%15 ölçütüyle verilir.':'',extend:s.n>=50&&p.hucre<100});
+    }
+    const cut=p.yuzdeEsik, krit='Pozitif hücre oranı ≥%'+fmt(cut,0)+' ise pozitif (laboratuvar eşiği; kendi validasyonunuza göre düzenleyin). '+BA_NOTE;
+    const u = Math.abs(pct-cut)<5 ? 'Eşiğe yakın değer — ek hücre sayımı / ikinci okuyucu düşünün.' : '';
+    return pct>=cut ? R(g+' REARANJMANI POZİTİF','pos','Pozitif hücre oranı %'+fmt(pct,1)+'.',{krit,uyari:u}) : R(g+' rearanjmanı saptanmadı (negatif)','neg','Pozitif hücre oranı %'+fmt(pct,1)+'.',{krit,uyari:u});
+  }
+  const q=s.q, m=s.mT, H=p.hedef, K=p.kontrol;
+  if(p.kural==='her2meme'){
+    if(c.tek){
+      const krit='ASCO/CAP 2018 (2023 güncellemesi) tek prob ölçütü: ortalama HER2 ≥6,0 pozitif; <4,0 negatif; 4,0–5,9 çift prob ISH ile değerlendirilmeli.';
+      if(m>=6) return R('HER2 POZİTİF (amplifiye)','pos','Ortalama HER2 '+fmt(m)+' sinyal/hücre (≥6,0).',{krit});
+      if(m<4) return R('HER2 NEGATİF (amplifiye değil)','neg','Ortalama HER2 '+fmt(m)+' sinyal/hücre (<4,0).',{krit});
+      if(ihc==='3+') return R('HER2 POZİTİF','pos','Ortalama HER2 '+fmt(m)+' (4,0–5,9) ve IHC 3+.',{krit});
+      return R('BELİRSİZ — çift prob ISH önerilir','eq','Ortalama HER2 '+fmt(m)+' sinyal/hücre (4,0–5,9).',{krit});
+    }
+    const gp = q>=2 ? (m>=4?1:2) : (m>=6?3:(m>=4?4:5));
+    const krit='ASCO/CAP 2018 (2023 güncellemesiyle teyit) meme HER2 çift prob ISH ölçütleri — Grup '+gp+'.';
+    const base={1:'HER2/CEP17 ≥2,0 ve ortalama HER2 ≥4,0',2:'HER2/CEP17 ≥2,0, ortalama HER2 <4,0',3:'HER2/CEP17 <2,0, ortalama HER2 ≥6,0',4:'HER2/CEP17 <2,0, ortalama HER2 ≥4,0 ve <6,0',5:'HER2/CEP17 <2,0 ve ortalama HER2 <4,0'}[gp];
+    const near = (q>=1.8&&q<=2.2)||Math.abs(m-4)<.3||Math.abs(m-6)<.3 ? 'Eşik değere yakın — ek hücre sayımı / ikinci gözlemci düşünün.' : '';
+    const E={krit,grp:'Grup '+gp,uyari:near};
+    if(gp===1) return R('HER2 POZİTİF (amplifiye) — Grup 1','pos',base+'.',E);
+    if(gp===5) return R('HER2 NEGATİF (amplifiye değil) — Grup 5','neg',base+'.',E);
+    if(ihc==='3+') return R('HER2 POZİTİF — Grup '+gp+', IHC 3+','pos',base+'; eşzamanlı IHC 3+ ile pozitif.',E);
+    if(ihc==='2+') return R('Ek değerlendirme gerekli — Grup '+gp+', IHC 2+','eq',base+'; IHC 2+: IHC 2+ alanlarını bilen ikinci bir gözlemci en az 20 hücrede yeniden saymalı. Sonuç değişmezse '+(gp===3?'HER2 POZİTİF':'HER2 NEGATİF (yorumla)')+' raporlanır.',E);
+    if(ihc==='0'||ihc==='1+') return R('HER2 NEGATİF (yorumla) — Grup '+gp+', IHC '+ihc,'neg',base+'; eşzamanlı IHC '+ihc+' ile negatif. Raporda yorum eklenmeli.',E);
+    return R('IHC skoru gerekli — Grup '+gp,'eq',base+'. Sonuç eşzamanlı IHC ile belirlenir: IHC 3+ pozitif; 2+ ikinci gözlemci sayımı; 0/1+ negatif (yorumla). Olgu bilgilerine IHC skorunu girin.',E);
+  }
+  if(p.kural==='her2mide'){
+    const krit='CAP/ASCP/ASCO mide-GÖB HER2 kılavuzu / ToGA ölçütü: HER2/CEP17 ≥2,0 amplifiye. Tek probta ortalama HER2 >6 amplifiye, 4–6 IHC ile korele.';
+    if(c.tek){
+      if(m>6) return R('HER2 POZİTİF (amplifiye)','pos','Ortalama HER2 '+fmt(m)+' sinyal/hücre (>6).',{krit});
+      if(m<4) return R('HER2 NEGATİF (amplifiye değil)','neg','Ortalama HER2 '+fmt(m)+' sinyal/hücre (<4).',{krit});
+      return R('BELİRSİZ — IHC ile korele edin','eq','Ortalama HER2 '+fmt(m)+' sinyal/hücre (4–6).',{krit});
+    }
+    const near=(q>=1.8&&q<=2.2)?'Eşik değere yakın — ek hücre sayımı düşünün.':'';
+    if(q>=2) return R('HER2 POZİTİF (amplifiye)','pos','HER2/CEP17 '+fmt(q)+' (≥2,0); ortalama HER2 '+fmt(m)+'.',{krit,uyari:near});
+    if(m>6) return R('Amplifikasyon olası — IHC ile korele edin','eq','HER2/CEP17 '+fmt(q)+' (<2,0) ancak ortalama HER2 '+fmt(m)+' (>6).',{krit,uyari:near});
+    return R('HER2 NEGATİF (amplifiye değil)','neg','HER2/CEP17 '+fmt(q)+' (<2,0); ortalama HER2 '+fmt(m)+'.',{krit,uyari:near});
+  }
+  const cut=p.oranEsik;
+  if(p.kural==='del'){
+    const krit=H+'/'+K+' oranı <'+fmt(cut)+' ise delesyon (laboratuvar eşiği; 1p/19q için standart tek ölçüt yoktur, kendi validasyonunuza göre düzenleyin).';
+    if(c.tek||q==null) return R('Oran hesaplanamadı','eq','Delesyon değerlendirmesi kontrol probu gerektirir.',{krit});
+    const u=Math.abs(q-cut)<=cut*.1?'Eşiğe yakın değer — ek hücre sayımı düşünün.':'';
+    return q<cut ? R(H+' DELESYONU VAR','pos',H+'/'+K+' oranı '+fmt(q)+' (<'+fmt(cut)+'); delesyon paterni gösteren hücre %'+fmt(s.delPct,1)+'.',{krit,uyari:u})
+                 : R(H+' delesyonu saptanmadı','neg',H+'/'+K+' oranı '+fmt(q)+' (≥'+fmt(cut)+'); delesyon paterni gösteren hücre %'+fmt(s.delPct,1)+'.',{krit,uyari:u});
+  }
+  const krit=H+'/'+K+' oranı ≥'+fmt(cut)+' amplifikasyon'+(p.ortEsik?'; ortalama '+H+' ≥'+fmt(p.ortEsik,1)+' kopya sayısı artışı':'')+' (laboratuvar eşiği; düzenlenebilir).';
+  if(c.tek){
+    if(!p.ortEsik) return R('Tek prob — otomatik ölçüt tanımlı değil','eq','Ortalama '+H+' '+fmt(m)+' sinyal/hücre.',{krit});
+    return m>=p.ortEsik ? R(H+' KOPYA SAYISI ARTIŞI','pos','Ortalama '+H+' '+fmt(m)+' (≥'+fmt(p.ortEsik,1)+').',{krit}) : R(H+' kopya artışı saptanmadı','neg','Ortalama '+H+' '+fmt(m)+'.',{krit});
+  }
+  const u=Math.abs(q-cut)<=cut*.1?'Eşiğe yakın değer — ek hücre sayımı düşünün.':'';
+  if(q>=cut) return R(H+' AMPLİFİKASYONU VAR','pos',H+'/'+K+' oranı '+fmt(q)+' (≥'+fmt(cut)+'); ortalama '+H+' '+fmt(m)+'.',{krit,uyari:u});
+  if(p.ortEsik && m>=p.ortEsik) return R(H+' kopya sayısı artışı (amplifikasyon yok)','eq',H+'/'+K+' oranı '+fmt(q)+' (<'+fmt(cut)+'), ortalama '+H+' '+fmt(m)+' (≥'+fmt(p.ortEsik,1)+') — polisomi / kopya kazancı.',{krit,uyari:u});
+  return R(H+' amplifikasyonu saptanmadı','neg',H+'/'+K+' oranı '+fmt(q)+' (<'+fmt(cut)+'); ortalama '+H+' '+fmt(m)+'.',{krit,uyari:u});
+}
+
+/* ================= EYLEMLER ================= */
+let hist=[], paused=false, assigning=null, map={};
+function snap(){ hist.push(JSON.stringify({cells:C.cells,cur:C.cur})); if(hist.length>500) hist.shift(); }
+function touch(){ C.gunc=new Date().toISOString(); if(C.durum==='tamam') C.durum='devam'; saveDb(); }
+function flash(id){ const e=$(id); if(!e) return; e.classList.remove('flash'); void e.offsetWidth; e.classList.add('flash'); setTimeout(()=>e.classList.remove('flash'),110); }
+function afterCell(extra){
+  const n=C.cells.length;
+  if(n===+C.p.hucre || extra===true){ SND.target(); if(+S.spk>=0) speak(n+' hücre tamam'); return; }
+  if(+S.spk===1) speak(String(n)); else if(+S.spk===2 && extra) speak(extra);
+}
+function act(a,shift,count){
+  if(a==='pause'){ paused=!paused; SND.pause(); render(); return true; }
+  if(paused) return false;
+  if(a==='undo'){ let k=0; for(let i=0;i<(count||1);i++){ if(!hist.length) break; const h=JSON.parse(hist.pop()); C.cells=h.cells; C.cur=h.cur; k++; } if(!k){ SND.err(); return false; } SND.undo(); touch(); render(); return true; }
+  if(C.p.tip==='ba'){
+    const k={c1:'n',c2:'s',next:'i',c4:'x'}[a]; if(!k) return false;
+    const before=C.cells.length, n=count||1;
+    snap(); for(let i=0;i<n;i++) C.cells.push({k}); SND[a](); flash('v_'+k);
+    if(before<+C.p.hucre && C.cells.length>=+C.p.hucre) afterCell(true); else if(+S.spk===1) speak(String(C.cells.length));
+  } else {
+    if(a==='c1'||a==='c2'){
+      const ch=a==='c1'?1:2; if(C.tek && ch!==C.hk){ SND.err(); return false; }
+      snap(); const inc=count||(shift?Math.max(2,+S.bulk||5):1); if(ch===1) C.cur.a+=inc; else C.cur.b+=inc; SND[a](); flash('v'+ch);
+    } else if(a==='next'){
+      const t=C.hk===1?C.cur.a:C.cur.b;
+      if(!+S.empty && (C.tek ? !t : (!C.cur.a&&!C.cur.b))){ SND.err(); toast('Boş hücre kaydedilmedi'); return false; }
+      snap(); const x={a:C.cur.a,b:C.cur.b}; C.cells.push(x); C.cur={a:0,b:0};
+      if(C.cells.length!==+C.p.hucre) SND.next();
+      afterCell(C.tek? String(C.hk===1?x.a:x.b) : (C.hk===1? x.a+' '+x.b : x.b+' '+x.a));
+    } else { SND.err(); return false; }
+  }
+  touch(); render(); return true;
+}
+
+/* ================= ÇİZİM ================= */
+function caseTitle(c){
+  const m=c.m, parts=[];
+  if(m.raporNo) parts.push(m.raporNo); if(m.blok) parts.push('Blok '+m.blok);
+  return parts.join(' · ') || 'Adsız olgu';
+}
+function keyName(c){
+  const M={M0:'Sol tık',M1:'Orta tık',M2:'Sağ tık',M3:'Yan tuş (geri)',M4:'Yan tuş (ileri)'};
+  if(M[c]) return M[c];
+  const k=c.slice(2), K={Space:'Boşluk',Enter:'Enter',NumpadEnter:'Num Enter',Backspace:'Geri silme',NumpadDecimal:'Num ,',Escape:'Esc',Tab:'Tab',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→'};
+  return K[k] || k.replace(/^Key/,'').replace(/^Digit/,'').replace(/^Numpad/,'Num ');
+}
+const keysOf = a => (S.bind[a]||[]).map(keyName).join(' / ') || '—';
+function render(){
+  const s=stats(C), it=interpret(C,s), p=C.p, ba=p.tip==='ba';
+  $('bCase').innerHTML='<b>'+esc(caseTitle(C))+'</b> <small>· '+esc(p.tip==='ba'?p.gen+' BA':p.hedef+(C.tek?'':'/'+p.kontrol))+' · '+esc(C.yontem)+(C.durum==='tamam'?' · sonuçlandı':'')+'</small>';
+  if(ba){
+    $('cellno').innerHTML='Değerlendirilen hücre <b>'+s.n+'</b> / '+esc(p.hucre);
+    const cls=[['n','Normal (birleşik)','c1','var(--ink)'],['s','Ayrık (split)','c2','var(--r)'],['i','İzole 3′','next','var(--y)'],['x','Diğer / atipik','c4','var(--mut)']];
+    $('big').className='big ba';
+    const TG={c1:'sol yarı',c2:'sağ yarı',next:'iki parmak',c4:'uzun bas'};
+    $('big').innerHTML=cls.map(([k,l,a,col])=>'<div class="cnt"><div class="v" id="v_'+k+'" style="color:'+col+'">'+s.k[k]+'</div><div class="l"><b>'+l+'</b><br>'+esc(touchUsed?TG[a]:keysOf(a))+'</div></div>').join('');
+    $('sum').innerHTML='<div><small>Pozitif hücre (ayrık + izole 3′)</small><b>'+s.pos+'</b></div><div><small>Pozitif oranı</small><b>%'+fmt(s.pct,1)+'</b></div><div><small>Eşik</small><b>'+(p.kural==='alk'?'ALK kuralı':'%'+fmt(p.yuzdeEsik,0))+'</b></div>';
+  } else {
+    $('cellno').innerHTML= s.n>=p.hucre ? 'Hedefe ulaşıldı: <b>'+s.n+'</b> / '+esc(p.hucre)+' hücre <span style="font-size:14px">(sayım sürerse eklenir)</span>' : 'Hücre <b>'+(s.n+1)+'</b> / '+esc(p.hucre);
+    $('big').className='big';
+    $('big').innerHTML=[1,2].map(ch=>'<div class="cnt'+(C.tek&&ch!==C.hk?' dim':'')+'"><div class="v" id="v'+ch+'" style="color:'+chCss(C,ch)+'">'+(ch===1?C.cur.a:C.cur.b)+'</div><div class="l"><b>'+esc(chName(C,ch))+'</b> · '+chColor(C,ch)+'</div></div>').join('');
+    let h='<div><small>Tamamlanan hücre</small><b>'+s.n+'</b></div><div><small>Ort. '+esc(p.hedef)+'</small><b>'+fmt(s.mT)+'</b></div>';
+    if(!C.tek) h+='<div><small>Ort. '+esc(p.kontrol)+'</small><b>'+fmt(s.mK)+'</b></div><div><small>'+esc(p.hedef)+'/'+esc(p.kontrol)+'</small><b>'+fmt(s.q)+'</b></div>';
+    if(p.kural==='del'&&!C.tek) h+='<div><small>Delesyon paterni</small><b>%'+fmt(s.delPct,1)+'</b></div>';
+    $('sum').innerHTML=h;
+  }
+  $('bar').firstElementChild.style.width=Math.min(100,s.n/p.hucre*100)+'%'; $('bar').classList.toggle('done',s.n>=p.hucre);
+  let r='';
+  if(it){
+    r='<b class="'+it.d+'">'+esc(it.sonuc)+'</b>'+(it.on?' <span style="color:var(--mut);font-size:13px">(ön değer — hedef '+esc(p.hucre)+' hücre)</span>':'')+'<small>'+esc(it.acik)+'</small>';
+    if(it.uyari) r+='<span class="warn">'+esc(it.uyari)+'</span>';
+    if(it.extend) r+='<button id="bExt" class="ui" style="margin-top:6px">Hedefi 100 hücre yap</button>';
+  }
+  $('res').innerHTML=r;
+  if($('bExt')) $('bExt').onclick=()=>{ C.p.hucre=100; touch(); render(); blurAll(); };
+  const last=C.cells.slice(-14);
+  $('chips').innerHTML=last.map((x,i)=>{ const no=C.cells.length-last.length+i+1;
+    if(ba) return '<span class="chip">'+no+': '+({n:'N',s:'A',i:'İ3′',x:'D'}[x.k])+'</span>';
+    const t=C.hk===1?x.a:x.b,k=C.hk===1?x.b:x.a; return '<span class="chip">'+no+': '+t+(C.tek?'':'/'+k)+'</span>'; }).join('');
+  if(ba){
+    $('th').innerHTML='<tr><th>#</th><th>Sınıf</th><th></th></tr>';
+    $('tb').innerHTML=C.cells.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+({n:'Normal',s:'Ayrık',i:'İzole 3′',x:'Diğer'}[x.k])+'</td><td><button data-del="'+i+'">×</button></td></tr>').reverse().join('')||'<tr><td colspan="3" style="text-align:center;color:var(--mut)">Henüz hücre yok</td></tr>';
+  } else {
+    $('th').innerHTML='<tr><th>#</th><th>'+esc(p.hedef)+'</th>'+(C.tek?'':'<th>'+esc(p.kontrol)+'</th><th>Oran</th>')+'<th></th></tr>';
+    $('tb').innerHTML=C.cells.map((x,i)=>{ const t=C.hk===1?x.a:x.b,k=C.hk===1?x.b:x.a; return '<tr><td>'+(i+1)+'</td><td>'+t+'</td>'+(C.tek?'':'<td>'+k+'</td><td>'+fmt(k?t/k:null)+'</td>')+'<td><button data-del="'+i+'">×</button></td></tr>'; }).reverse().join('')||'<tr><td colspan="5" style="text-align:center;color:var(--mut)">Henüz hücre yok</td></tr>';
+  }
+  $('zone').classList.toggle('ps',paused);
+  $('bPause').textContent=paused?'Devam':'Duraklat'; $('bPause').classList.toggle('on',paused);
+  $('root').style.filter=S.bri<100?'brightness('+S.bri/100+')':'';
+  hint();
+  if(desk && render.badge!==s.n){ render.badge=s.n; desk.app.dock.setBadge(s.n?String(s.n):'').catch(()=>{}); }
+}
+function hint(){
+  const ba=C.p.tip==='ba';
+  $('tzl').textContent=ba?'Normal':chName(C,1); $('tzr').textContent=ba?'Ayrık':chName(C,2);
+  $('menuHelp').innerHTML=touchHelp()+'<br><br>'+voiceHelp();
+  if(touchUsed){ $('hint').innerHTML=touchHelp(); return; }
+  let L;
+  if(C.p.tip==='ba') L=[['Normal','c1'],['Ayrık','c2'],['İzole 3′','next'],['Diğer','c4'],['Geri al','undo'],['Duraklat','pause']];
+  else L=[[chName(C,1)+' ('+chColor(C,1)+')','c1'],[chName(C,2)+' ('+chColor(C,2)+')','c2'],['Yeni hücre','next'],['Geri al','undo'],['Duraklat','pause']];
+  $('hint').innerHTML=L.map(([l,a])=>'<span>'+esc(l)+': <b>'+esc(keysOf(a))+'</b></span>').join('')+(C.p.tip==='ba'?'':'<span>Shift + sinyal: <b>+'+esc(S.bulk)+'</b></span>');
+}
+
+function touchHelp(){
+  return C.p.tip==='ba'
+    ? '<span>Sol yarı: <b>normal</b></span> <span>Sağ yarı: <b>ayrık</b></span> <span>İki parmak: <b>izole 3′</b></span> <span>Uzun bas: <b>diğer</b></span> <span>Aşağı kaydır: <b>geri al</b></span>'
+    : '<span>Sol yarı: <b>'+esc(chName(C,1))+'</b></span> <span>Sağ yarı: <b>'+esc(chName(C,2))+'</b></span> <span>İki parmak: <b>yeni hücre</b></span> <span>Aşağı kaydır: <b>geri al</b></span>';
+}
+function voiceHelp(){
+  return C.p.tip==='ba'
+    ? 'Sesli: "normal", "üç normal", "ayrık", "izole", "diğer", "geri al", "duraklat / devam".'
+    : 'Sesli: "'+(C.yontem==='CISH'?'2 siyah':'2 yeşil')+' 3 kırmızı yeni hücre", "kırmızı", "geri al", "iki geri al", "duraklat / devam".';
+}
+
+/* ================= OLGU FORMU ================= */
+function uniq(field, preset){ const v=new Set(preset||[]); db.cases.forEach(c=>{ const x=c.m[field]; if(x) v.add(x); }); return [...v]; }
+function dl(id,arr){ return '<datalist id="'+id+'">'+arr.map(v=>'<option value="'+esc(v)+'">').join('')+'</datalist>'; }
+function fRow(id,label,html,top){ return '<div class="row'+(top?' top':'')+'"><label for="'+id+'">'+label+'</label>'+html+'</div>'; }
+function inp(k,label,list,ph){ return fRow('m_'+k,label,'<input type="text" id="m_'+k+'" data-m="'+k+'" value="'+esc(C.m[k]||'')+'"'+(list?' list="'+list+'"':'')+(ph?' placeholder="'+esc(ph)+'"':'')+' autocomplete="off">'); }
+function area(k,label,ph){ return fRow('m_'+k,label,'<textarea id="m_'+k+'" data-m="'+k+'"'+(ph?' placeholder="'+esc(ph)+'"':'')+'>'+esc(C.m[k]||'')+'</textarea>',1); }
+function sel(k,label,opts){ return fRow('m_'+k,label,'<select id="m_'+k+'" data-m="'+k+'">'+opts.map(o=>'<option'+((C.m[k]||'')===o?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>'); }
+function buildForm(){
+  const p=C.p, ba=p.tip==='ba';
+  const groups=[...new Set(PROBES.map(x=>x.grp))];
+  const probeSel='<select id="f_probe">'+groups.map(g=>'<optgroup label="'+g+'">'+PROBES.filter(x=>x.grp===g).map(x=>'<option value="'+x.id+'"'+(x.id===p.id?' selected':'')+'>'+esc(x.ad)+'</option>').join('')+'</optgroup>').join('')+'</select>';
+  let h='';
+  h+='<div class="sec">Kurum ve hasta</div>';
+  h+=inp('kurum','Hastane / kurum','dl_kurum','örn. ... Üniversitesi Tıp Fakültesi Hastanesi');
+  h+='<div class="grid2">'+inp('raporNo','Patoloji / rapor no','', 'örn. 26-B-1234')+inp('blok','Blok / lam no','', 'örn. A3')+inp('hasta','Hasta adı soyadı')+inp('protokol','Protokol / dosya no')+inp('yas','Yaş')+sel('cinsiyet','Cinsiyet',['','Kadın','Erkek'])+'</div>';
+  h+=inp('istem','İsteyen klinik / hekim','dl_istem');
+  h+='<div class="sec">Örnek ve tanı</div>';
+  h+='<div class="grid2">'+inp('organ','Organ / doku','dl_organ')+inp('biyopsi','Örnek / biyopsi türü','dl_biyopsi')+inp('tumor','Tümör hücre oranı (%)','', 'örn. 60')+inp('fiks','Fiksasyon / soğuk iskemi','', 'örn. %10 NBF, 24 saat')+'</div>';
+  h+=area('onTani','Ön tanı / histopatolojik tanı','örn. İnvaziv meme karsinomu, NST, derece 2');
+  if(p.ihc) h+=sel('ihc','HER2 IHC skoru',['','0','1+','2+','3+']);
+  h+=inp('ihcNot','İlgili IHC / diğer bulgular','', 'örn. ALK (D5F3) IHC pozitif');
+  h+='<div class="sec">Yöntem ve prob</div>';
+  h+='<div class="grid2">'+fRow('f_yontem','Yöntem','<select id="f_yontem"><option'+(C.yontem==='FISH'?' selected':'')+'>FISH</option><option'+(C.yontem==='CISH'?' selected':'')+'>CISH</option></select>')+inp('kit','Prob / kit','dl_kit')+'</div>';
+  h+=fRow('f_probe','Prob paneli',probeSel);
+  if(ba){
+    h+='<div class="grid2">'+fRow('f_gen','Gen adı','<input type="text" id="f_gen" value="'+esc(p.gen)+'">')+fRow('f_hucre','Hedef hücre','<input type="number" id="f_hucre" min="1" max="1000" value="'+esc(p.hucre)+'">')+(p.kural==='alk'?'':fRow('f_yuzde','Pozitiflik eşiği (%)','<input type="number" id="f_yuzde" min="1" max="100" step="1" value="'+esc(p.yuzdeEsik)+'">'))+'</div>';
+    h+='<p class="note">Sayım: '+esc(keysOf('c1'))+' = normal hücre, '+esc(keysOf('c2'))+' = ayrık hücre, '+esc(keysOf('next'))+' = izole 3′ hücre, '+esc(keysOf('c4'))+' = diğer/atipik (negatif sayılır). Her basış bir hücredir.</p>';
+  } else {
+    const o1='Hedef = kanal 2 ('+chColor(C,2)+')', o2='Hedef = kanal 1 ('+chColor(C,1)+')';
+    h+='<div class="grid2">'+fRow('f_hedef','Hedef sinyal adı','<input type="text" id="f_hedef" value="'+esc(p.hedef)+'">')+fRow('f_kontrol','Kontrol sinyal adı','<input type="text" id="f_kontrol" value="'+esc(p.kontrol)+'"'+(C.tek?' disabled':'')+'>')
+      +fRow('f_hk','Hedef rengi','<select id="f_hk"><option value="2"'+(C.hk===2?' selected':'')+'>'+esc(o1)+'</option><option value="1"'+(C.hk===1?' selected':'')+'>'+esc(o2)+'</option></select>')
+      +fRow('f_hucre','Hedef hücre','<input type="number" id="f_hucre" min="1" max="1000" value="'+esc(p.hucre)+'">')
+      +(p.kural.startsWith('her2')?'':fRow('f_oran','Oran eşiği','<input type="number" id="f_oran" min="0.1" max="20" step="0.05" value="'+esc(p.oranEsik)+'">'))
+      +(p.kural==='amp'?fRow('f_ort','Ort. kopya eşiği','<input type="number" id="f_ort" min="0" max="50" step="0.5" value="'+esc(p.ortEsik||'')+'" placeholder="yok">'):'')
+      +'</div>';
+    if(p.kural!=='del') h+='<label class="chk note"><input type="checkbox" id="f_tek"'+(C.tek?' checked':'')+'> Tek prob (kontrol / CEP probu yok)</label>';
+    h+='<p class="note">Varsayılan renk: '+(C.yontem==='CISH'?'CISH (ör. Ventana Dual ISH) — HER2 siyah, CEP17 kırmızı: hedef kanal 1.':'FISH (ör. Vysis) — hedef turuncu/kırmızı, kontrol yeşil. ZytoLight HER2 yeşildir: hedef rengini değiştirin.')+'</p>';
+  }
+  h+='<div class="sec">Değerlendirme</div>';
+  h+='<div class="grid2">'+inp('degerlendiren','Değerlendiren','dl_deg')+fRow('m_tarih','Değerlendirme tarihi','<input type="date" id="m_tarih" data-m="tarih" value="'+esc(C.m.tarih||today())+'">')+'</div>';
+  h+=area('not','Açıklama / yorum (rapora eklenir)');
+  h+=dl('dl_kurum',uniq('kurum'))+dl('dl_istem',uniq('istem'))+dl('dl_organ',uniq('organ',ORGAN))+dl('dl_biyopsi',uniq('biyopsi',BIYOPSI))+dl('dl_kit',uniq('kit',KIT))+dl('dl_deg',uniq('degerlendiren',S.deg?[S.deg]:[]));
+  $('caseForm').innerHTML=h;
+}
+$('caseForm').addEventListener('input',e=>{
+  const t=e.target, k=t.dataset.m;
+  if(k){ C.m[k]=t.value; if(k==='ihc'){ touchMeta(); render(); } else touchMeta(); return; }
+  const p=C.p, num=v=>{ const x=parseFloat(String(v).replace(',','.')); return isFinite(x)?x:null; };
+  if(t.id==='f_hedef'){ p.hedef=t.value||'Hedef'; }
+  else if(t.id==='f_kontrol'){ p.kontrol=t.value||'Kontrol'; }
+  else if(t.id==='f_gen'){ p.gen=t.value||'Gen'; }
+  else if(t.id==='f_hucre'){ const x=num(t.value); if(x>0) p.hucre=Math.round(x); }
+  else if(t.id==='f_oran'){ const x=num(t.value); if(x>0) p.oranEsik=x; }
+  else if(t.id==='f_ort'){ const x=num(t.value); p.ortEsik=x>0?x:0; }
+  else if(t.id==='f_yuzde'){ const x=num(t.value); if(x>0) p.yuzdeEsik=x; }
+  else return;
+  touchMeta(); render();
+});
+$('caseForm').addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='f_yontem'){ C.yontem=t.value; if(C.p.tip!=='ba' && !C.cells.length && !C.cur.a && !C.cur.b) C.hk = t.value==='CISH'?1:2; touchMeta(); buildForm(); render(); }
+  else if(t.id==='f_hk'){ C.hk=+t.value; touchMeta(); render(); }
+  else if(t.id==='f_tek'){ C.tek=t.checked; touchMeta(); buildForm(); render(); }
+  else if(t.id==='f_probe'){
+    const np=probeById(t.value);
+    const apply=()=>{ const keepTip=np.tip===C.p.tip; C.p=JSON.parse(JSON.stringify(np)); if(!keepTip){ C.cells=[]; C.cur={a:0,b:0}; hist=[]; } if(np.kural==='del') C.tek=false; if(!C.cells.length) C.hk = C.yontem==='CISH'?1:2; touchMeta(); buildForm(); render(); };
+    if(np.tip!==C.p.tip && (C.cells.length||C.cur.a||C.cur.b)) ask('Sayım türü değişiyor (oran ↔ break-apart). Bu olgudaki '+C.cells.length+' hücrelik sayım silinecek. Devam edilsin mi?',apply,()=>{ t.value=C.p.id; });
+    else apply();
+  }
+});
+function touchMeta(){ C.gunc=new Date().toISOString(); saveDb(); }
+
+/* ================= RAPOR ================= */
+function resRows(c,s){
+  const p=c.p, rows=[];
+  rows.push(['Değerlendirilen hücre sayısı',String(s.n)]);
+  if(p.tip==='ba'){
+    rows.push(['Normal (birleşik) sinyal paterni',s.k.n+' (%'+fmt(s.k.n/s.n*100,1)+')']);
+    rows.push(['Ayrık (split) sinyal',s.k.s+' (%'+fmt(s.k.s/s.n*100,1)+')']);
+    rows.push(['İzole 3′ sinyal',s.k.i+' (%'+fmt(s.k.i/s.n*100,1)+')']);
+    rows.push(['Diğer / atipik patern',s.k.x+' (%'+fmt(s.k.x/s.n*100,1)+')']);
+    rows.push(['Pozitif hücre oranı (ayrık + izole 3′)','%'+fmt(s.pct,1)+' ('+s.pos+'/'+s.n+')']);
+  } else {
+    rows.push(['Ortalama '+p.hedef+' sinyali / hücre',fmt(s.mT)]);
+    rows.push([p.hedef+' sinyal aralığı',s.tmin+'–'+s.tmax]);
+    if(!c.tek){
+      rows.push(['Ortalama '+p.kontrol+' sinyali / hücre',fmt(s.mK)]);
+      rows.push([p.kontrol+' sinyal aralığı',s.kmin+'–'+s.kmax]);
+      rows.push([p.hedef+'/'+p.kontrol+' oranı',fmt(s.q)]);
+      if(p.kural==='del') rows.push(['Delesyon paterni gösteren hücre ('+p.hedef+' < '+p.kontrol+')','%'+fmt(s.delPct,1)]);
+    }
+    rows.push(['Toplam sinyal',p.hedef+' '+s.T+(c.tek?'':', '+p.kontrol+' '+s.K)]);
+  }
+  return rows;
+}
+function infoRows(c){
+  const m=c.m, ys=[m.yas,m.cinsiyet].filter(Boolean).join(' / ');
+  return [['Rapor no',m.raporNo],['Blok / lam',m.blok],['Hasta',m.hasta],['Protokol no',m.protokol],['Yaş / cinsiyet',ys],['İsteyen',m.istem],
+    ['Organ / doku',m.organ],['Örnek türü',m.biyopsi],['Ön tanı',m.onTani],['Tümör hücre oranı',m.tumor?(String(m.tumor).includes('%')?m.tumor:'%'+m.tumor):''],['Fiksasyon',m.fiks],
+    ['HER2 IHC',c.p.ihc?m.ihc:''],['İlgili IHC / bulgular',m.ihcNot]].filter(r=>r[1]);
+}
+function probeLabel(c){ const p=c.p; return p.tip==='ba' ? p.gen+' break-apart' : (c.tek? p.hedef+' (tek prob)' : p.hedef+' / '+p.kontrol); }
+function repHtml(c){
+  const s=stats(c), it=interpret(c,s), m=c.m;
+  const tr=rows=>rows.map(r=>'<tr><th>'+esc(r[0])+'</th><td>'+esc(r[1])+'</td></tr>').join('');
+  let h='<h1>'+esc(m.kurum||'Patoloji Laboratuvarı')+'</h1><h2>In situ hibridizasyon ('+esc(c.yontem)+') raporu</h2>';
+  h+='<table>'+tr(infoRows(c))+'</table>';
+  h+='<h3>Yöntem</h3><table>'+tr([['Yöntem',c.yontem==='FISH'?'Floresan in situ hibridizasyon (FISH)':'Kromojenik in situ hibridizasyon (CISH)'],['Prob',probeLabel(c)+(c.p.tip!=='ba'&&!c.tek?' (çift renkli)':'')],['Kit',m.kit]].filter(r=>r[1]))+'</table>';
+  h+='<h3>Sayım sonuçları</h3><table class="num">'+tr(resRows(c,s))+'</table>';
+  if(it){
+    h+='<div class="res">SONUÇ: '+esc(it.sonuc)+(it.on?' — ön değer, hedef '+esc(c.p.hucre)+' hücreye ulaşılmadı':'')+'<small>'+esc(it.acik)+'</small></div>';
+    if(it.uyari) h+='<p class="crit"><b>Not:</b> '+esc(it.uyari)+'</p>';
+    h+='<p class="crit"><b>Değerlendirme ölçütü:</b> '+esc(it.krit)+'</p>';
+  } else h+='<p>Henüz hücre sayılmadı.</p>';
+  if(m.not) h+='<h3>Açıklama</h3><div class="pre">'+esc(m.not)+'</div>';
+  h+='<div class="sign"><span>Değerlendiren: <b>'+esc(m.degerlendiren||'')+'</b></span><span>Tarih: '+esc(trDate(m.tarih)||trDate(today()))+'</span></div>';
+  return h;
+}
+function repText(c){
+  const s=stats(c), it=interpret(c,s), m=c.m;
+  let t=(m.kurum?m.kurum+'\n':'')+'IN SITU HİBRİDİZASYON ('+c.yontem+') RAPORU\n';
+  infoRows(c).forEach(r=>t+=r[0]+': '+r[1]+'\n');
+  t+='\nYöntem: '+c.yontem+' — '+probeLabel(c)+(m.kit?' ('+m.kit+')':'')+'\n';
+  resRows(c,s).forEach(r=>t+=r[0]+': '+r[1]+'\n');
+  if(it){ t+='\nSONUÇ: '+it.sonuc+(it.on?' (ön değer)':'')+'\n'+it.acik+'\n'; if(it.uyari) t+='Not: '+it.uyari+'\n'; t+='Ölçüt: '+it.krit+'\n'; }
+  if(m.not) t+='\nAçıklama: '+m.not+'\n';
+  t+='\nDeğerlendiren: '+(m.degerlendiren||'')+'  Tarih: '+(trDate(m.tarih)||trDate(today()));
+  return t;
+}
+function openRep(){ $('paper').innerHTML=repHtml(C); $('rFin').textContent=C.durum==='tamam'?'Yeniden kaydet':'Sonuçlandır ve kaydet'; $('repModal').classList.add('open'); }
+$('rClose').onclick=()=>{ $('repModal').classList.remove('open'); blurAll(); };
+$('rCopy').onclick=()=>{ copy(repText(C)); blurAll(); };
+$('rEdit').onclick=()=>{ $('repModal').classList.remove('open'); openDrawer('dCase'); };
+$('rPrint').onclick=async()=>{
+  blurAll();
+  if(desk && desk.window && desk.window.print){ try{ await desk.window.print(); }catch(e){ toast('Yazdırılamadı'); } return; }
+  try{ window.print(); }catch(e){ toast('Bu pencerede yazdırma kullanılamıyor — metni kopyalayın'); }
+};
+$('rFin').onclick=async()=>{
+  blurAll();
+  if(!C.cells.length){ SND.err(); toast('Sayım yok'); return; }
+  if(!C.m.raporNo){ toast('Önce rapor numarasını girin'); $('repModal').classList.remove('open'); openDrawer('dCase'); setTimeout(()=>$('m_raporNo')&&$('m_raporNo').focus(),200); return; }
+  C.durum='tamam'; C.gunc=new Date().toISOString(); C.sonuc=(interpret(C,stats(C))||{}).sonuc||''; saveDb(true);
+  render(); $('rFin').textContent='Yeniden kaydet';
+  if(desk && desk.fs){ const ok=await writeCaseFiles(C); toast(ok?'Kaydedildi ve dosyalara yazıldı':'Kayıtlara eklendi (dosyaya yazılamadı)'); }
+  else toast('Kayıtlara eklendi');
+};
+
+/* ================= TABLOLAR ================= */
+const csvq = v => { v=String(v==null?'':v); return /[;"\n\r]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; };
+function cellTable(c,sep){
+  const j=a=>a.map(x=>sep===';'?csvq(x):String(x).replace(/[\t\n]/g,' ')).join(sep)+'\n';
+  let t='';
+  if(c.p.tip==='ba'){ t+=j(['Hücre','Sınıf']); c.cells.forEach((x,i)=>t+=j([i+1,{n:'Normal',s:'Ayrık',i:'İzole 3′',x:'Diğer'}[x.k]])); }
+  else { t+=j(['Hücre',c.p.hedef].concat(c.tek?[]:[c.p.kontrol,'Oran'])); c.cells.forEach((x,i)=>{ const a=c.hk===1?x.a:x.b,k=c.hk===1?x.b:x.a; t+=j([i+1,a].concat(c.tek?[]:[k,k?fmt(a/k,3):''])); }); }
+  return t;
+}
+function caseCsv(c){
+  const s=stats(c), it=interpret(c,s), j=a=>a.map(csvq).join(';')+'\n';
+  let t=j(['Kurum',c.m.kurum||''])+j(['Rapor no',c.m.raporNo||''])+j(['Blok',c.m.blok||''])+j(['Hasta',c.m.hasta||''])+j(['Protokol',c.m.protokol||''])+j(['Organ',c.m.organ||''])+j(['Örnek türü',c.m.biyopsi||''])+j(['Ön tanı',c.m.onTani||''])+j(['Yöntem',c.yontem])+j(['Prob',probeLabel(c)])+j(['Kit',c.m.kit||'']);
+  resRows(c,s).forEach(r=>t+=j(r));
+  t+=j(['Sonuç',it?it.sonuc:''])+j(['Değerlendiren',c.m.degerlendiren||''])+j(['Tarih',trDate(c.m.tarih)])+'\n';
+  return t+cellTable(c,';');
+}
+const SUMH=['Tarih','Kurum','Rapor no','Blok','Hasta','Protokol','Organ','Örnek türü','Ön tanı','Yöntem','Prob','Kit','Hücre','Ort. hedef','Ort. kontrol','Oran','Pozitif %','Sonuç','Durum','Değerlendiren'];
+function sumRow(c){
+  const s=stats(c), it=interpret(c,s), ba=c.p.tip==='ba';
+  return [trDate(c.m.tarih),c.m.kurum,c.m.raporNo,c.m.blok,c.m.hasta,c.m.protokol,c.m.organ,c.m.biyopsi,c.m.onTani,c.yontem,probeLabel(c),c.m.kit,s.n,
+    ba?'':fmt(s.mT,3),ba||c.tek?'':fmt(s.mK,3),ba||c.tek?'':fmt(s.q,3),ba?fmt(s.pct,1):'',it?it.sonuc:'',c.durum==='tamam'?'Sonuçlandı':'Devam',c.m.degerlendiren].map(v=>v==null?'':v);
+}
+const listed = () => db.cases.filter(c=>!isEmpty(c));
+
+/* ================= KAYITLAR ================= */
+function recRender(){
+  const q=$('recQ').value.trim().toLocaleLowerCase('tr'), f=$('recF').value;
+  const arr=listed().filter(c=>(!f||c.durum===f)).filter(c=>!q||[c.m.raporNo,c.m.blok,c.m.hasta,c.m.protokol,c.m.kurum,c.m.organ,c.m.onTani,probeLabel(c),c.yontem].join(' ').toLocaleLowerCase('tr').includes(q))
+    .sort((a,b)=>(b.gunc||'').localeCompare(a.gunc||''));
+  $('recInfo').textContent=listed().length+' kayıt · '+(fileReady?'Dosya: '+dir()+'/kayitlar.json':'Bu bilgisayardaki uygulama verisinde saklanıyor');
+  $('recList').innerHTML=arr.map(c=>{ const s=stats(c), it=interpret(c,s);
+    return '<div class="rec'+(c.id===C.id?' cur':'')+'"><div><div class="t">'+esc(caseTitle(c))+(c.m.hasta?' — '+esc(c.m.hasta):'')+'<span class="tag">'+(c.durum==='tamam'?'sonuçlandı':'devam')+'</span></div>'
+      +'<div class="d">'+esc([trDate(c.m.tarih),c.m.kurum,c.m.organ,c.yontem+' · '+probeLabel(c),s.n+' hücre'].filter(Boolean).join(' · '))+'</div>'
+      +(it?'<div class="d '+it.d+'">'+esc(it.sonuc)+'</div>':'')+'</div>'
+      +'<div class="btns"><button data-open="'+c.id+'">Aç</button><button data-rep="'+c.id+'">Rapor</button><button data-dup="'+c.id+'" title="Aynı bilgilerle yeni olgu (örn. ikinci blok/prob)">Kopyala</button><button class="dan" data-rm="'+c.id+'">Sil</button></div></div>'; }).join('') || '<p class="note">Kayıt yok.</p>';
+}
+$('recQ').addEventListener('input',recRender); $('recF').addEventListener('change',recRender);
+function switchTo(c){ C=c; db.current=c.id; hist=[]; saveDb(); render(); }
+$('recList').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return; const id=b.dataset.open||b.dataset.rep||b.dataset.dup||b.dataset.rm; const c=db.cases.find(x=>x.id===id); if(!c) return;
+  if(b.dataset.open){ dropEmpty(); switchTo(c); closeDrawers(); toast('Açıldı: '+caseTitle(c)); }
+  else if(b.dataset.rep){ dropEmpty(); switchTo(c); closeDrawers(); openRep(); }
+  else if(b.dataset.dup){ dropEmpty(); const n=newCase(c); n.m=Object.assign({},c.m,{blok:'',tarih:today(),not:''}); db.cases.push(n); switchTo(n); closeDrawers(); buildForm(); openDrawer('dCase'); }
+  else if(b.dataset.rm){ ask('"'+caseTitle(c)+'" kaydı kalıcı olarak silinsin mi?',()=>{ db.cases=db.cases.filter(x=>x.id!==id); if(C.id===id){ const n=newCase(c); db.cases.push(n); C=n; db.current=n.id; hist=[]; } saveDb(true); render(); recRender(); toast('Silindi'); }); }
+});
+function dropEmpty(){ if(isEmpty(C)) db.cases=db.cases.filter(x=>x.id!==C.id); }
+$('bRecTsv').onclick=()=>{ copy(SUMH.join('\t')+'\n'+listed().map(c=>sumRow(c).map(v=>String(v).replace(/[\t\n]/g,' ')).join('\t')).join('\n')); blurAll(); };
+
+/* ================= YARDIMCILAR ================= */
+let tt; function toast(t){ const e=$('toast'); e.textContent=t; e.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>e.classList.remove('show'),2000); }
+async function copy(text){
+  try{ await navigator.clipboard.writeText(text); toast('Panoya kopyalandı'); return; }catch(e){}
+  try{ const t=document.createElement('textarea'); t.value=text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); toast('Panoya kopyalandı'); }catch(e){ toast('Kopyalanamadı'); }
+}
+let cfY=null,cfN=null;
+function ask(text,yes,no){ $('cfText').textContent=text; cfY=yes; cfN=no||null; $('confirm').classList.add('open'); }
+$('cfYes').onclick=()=>{ $('confirm').classList.remove('open'); const f=cfY; cfY=cfN=null; f&&f(); };
+$('cfNo').onclick=()=>{ $('confirm').classList.remove('open'); const f=cfN; cfY=cfN=null; f&&f(); };
+const blurAll=()=>{ if(document.activeElement && document.activeElement!==document.body) document.activeElement.blur(); };
+function closeDrawers(){ document.querySelectorAll('.drawer.open').forEach(d=>d.classList.remove('open')); }
+function openDrawer(id){ const was=$(id).classList.contains('open'); closeDrawers(); if(!was){ if(id==='dCase') buildForm(); if(id==='dRec') recRender(); $(id).classList.add('open'); } blurAll(); }
+
+/* ================= AYAR BAĞLAMA ================= */
+const F={bulk:'sBulk',empty:'sEmpty',deg:'sDeg',sound:'sSnd',vol:'sVol',spk:'sSpk',vib:'sVib',lock:'sLock',bri:'sBri',saveDir:'sDir'};
+function fillSet(){ for(const k in F) $(F[k]).value=S[k]; }
+for(const k in F) $(F[k]).addEventListener('input',e=>{ let v=e.target.value; if(['bulk','vol','bri'].includes(k)) v=Math.max(+e.target.min||0,+v||0); S[k]=v; saveSet(); render(); if(k==='saveDir'){ fileReady=false; } });
+function rebuildMap(){ map={}; for(const a in S.bind) S.bind[a].forEach(c=>map[c]=a); }
+function renderBinds(){
+  $('binds').innerHTML=Object.keys(ACT).map(a=>'<div class="bind"><div class="n">'+ACT[a]+'</div>'+(S.bind[a]||[]).map(c=>'<span class="bk">'+esc(keyName(c))+'<button data-rm="'+a+'|'+esc(c)+'" title="Kaldır">×</button></span>').join('')+'<button class="add" data-add="'+a+'">+ tuş ata</button></div>').join('');
+}
+$('binds').addEventListener('click',e=>{
+  const rm=e.target.closest('[data-rm]'), add=e.target.closest('[data-add]');
+  if(rm){ const i=rm.dataset.rm.indexOf('|'), a=rm.dataset.rm.slice(0,i), c=rm.dataset.rm.slice(i+1); S.bind[a]=S.bind[a].filter(x=>x!==c); rebuildMap(); renderBinds(); saveSet(); render(); }
+  if(add){ assigning=add.dataset.add; $('assign').classList.add('open'); }
+});
+function assign(code){
+  for(const a in S.bind) S.bind[a]=S.bind[a].filter(x=>x!==code);
+  S.bind[assigning].push(code); assigning=null; $('assign').classList.remove('open');
+  rebuildMap(); renderBinds(); saveSet(); render(); toast(keyName(code)+' atandı');
+}
+$('bDefBind').onclick=()=>{ S.bind=JSON.parse(JSON.stringify(DEF_BIND)); rebuildMap(); renderBinds(); saveSet(); render(); };
+
+/* ================= DÜĞMELER ================= */
+$('bPause').onclick=()=>{ act('pause'); blurAll(); };
+$('bUndo').onclick=()=>{ act('undo'); blurAll(); };
+$('bCase').onclick=()=>openDrawer('dCase');
+$('bRep').onclick=()=>{ closeDrawers(); openRep(); blurAll(); };
+$('bRec').onclick=()=>openDrawer('dRec');
+$('bList').onclick=()=>openDrawer('dList');
+$('bSet').onclick=()=>openDrawer('dSet');
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{ $(b.dataset.close).classList.remove('open'); blurAll(); });
+$('bTsv').onclick=()=>{ copy(cellTable(C,'\t')); blurAll(); };
+$('bFull').onclick=()=>{ blurAll(); if(desk && desk.window.toggleFullscreen){ desk.window.toggleFullscreen().catch(()=>{}); return; } try{ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(()=>toast('Tam ekran bu pencerede kullanılamıyor')); }catch(e){ toast('Tam ekran bu pencerede kullanılamıyor'); } };
+$('bNew').onclick=()=>{
+  blurAll();
+  if(isEmpty(C)){ openDrawer('dCase'); return; }
+  const n=newCase(C); db.cases.push(n); switchTo(n); toast('Yeni olgu — önceki olgu Kayıtlar\'da'); openDrawer('dCase');
+};
+$('tb').addEventListener('click',e=>{ const b=e.target.closest('[data-del]'); if(!b) return; snap(); C.cells.splice(+b.dataset.del,1); touch(); render(); toast('Hücre silindi — Geri al ile dönülebilir'); });
+
+$('bMenu').onclick=()=>openDrawer('dMenu');
+document.querySelectorAll('[data-proxy]').forEach(b=>b.onclick=()=>{ closeDrawers(); $(b.dataset.proxy).click(); });
+
+/* ================= DOKUNMATİK ================= */
+let tS=null, lpT=null, wl=null;
+async function keepAwake(){ try{ if(!wl && navigator.wakeLock && document.visibilityState==='visible'){ wl=await navigator.wakeLock.request('screen'); wl.addEventListener('release',()=>{ wl=null; }); } }catch(e){} }
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible' && (touchUsed||listening)) keepAwake(); });
+function onTouchStart(e){
+  if(e.target.closest('.ui')) return;
+  e.preventDefault(); actx();
+  if(!touchUsed){ touchUsed=true; document.body.classList.add('touch'); render(); }
+  keepAwake();
+  if(document.querySelector('.drawer.open')){ closeDrawers(); tS={skip:true,max:e.touches.length}; return; }
+  const t=e.touches[0];
+  if(!tS || e.touches.length===1) tS={x:t.clientX,y:t.clientY,dx:0,dy:0,max:e.touches.length,moved:false,long:false};
+  else tS.max=Math.max(tS.max,e.touches.length);
+  clearTimeout(lpT);
+  if(e.touches.length===1) lpT=setTimeout(()=>{ if(tS&&!tS.skip&&tS.max===1&&!tS.moved){ tS.long=true; act('c4'); } },650);
+  else clearTimeout(lpT);
+}
+function onTouchMove(e){
+  if(!tS) return; e.preventDefault();
+  const t=e.touches[0]; if(!t||tS.skip) return;
+  tS.dx=t.clientX-tS.x; tS.dy=t.clientY-tS.y;
+  if(Math.hypot(tS.dx,tS.dy)>18){ tS.moved=true; clearTimeout(lpT); }
+}
+function onTouchEnd(e){
+  if(!tS) return; e.preventDefault();
+  if(e.touches.length) return;
+  clearTimeout(lpT); const s=tS; tS=null;
+  if(s.skip||s.long) return;
+  if(s.max>=2){ act('next'); return; }
+  if(s.moved){ if(s.dy>70 && Math.abs(s.dy)>Math.abs(s.dx)*1.3) act('undo'); return; }
+  act(s.x < window.innerWidth/2 ? 'c1' : 'c2');
+}
+$('zone').addEventListener('touchstart',onTouchStart,{passive:false});
+$('zone').addEventListener('touchmove',onTouchMove,{passive:false});
+$('zone').addEventListener('touchend',onTouchEnd,{passive:false});
+$('zone').addEventListener('touchcancel',()=>{ tS=null; clearTimeout(lpT); });
+
+/* ================= SESLİ KOMUT ================= */
+const NUMW={'sıfır':0,'bir':1,'iki':2,'üç':3,'dört':4,'beş':5,'altı':6,'yedi':7,'sekiz':8,'dokuz':9};
+const TENW={'on':10,'yirmi':20,'otuz':30,'kırk':40,'elli':50};
+const FILL=new Set(['ve','tane','adet','sinyal','sinyali','artı','de','da','bir de','hücrede','ile','şimdi','evet','hmm','ıı','ee']);
+function normWord(w){ return w.replace(/[’'`´]/g,'').replace(/^(yeşi̇l)$/,'yeşil'); }
+function cmdAt(w,i){
+  const a=w[i], b=w[i+1]; if(a==null) return null;
+  const ba=C.p.tip==='ba';
+  if(a==='geri'||a==='geriye') return {a:'undo',len:(b==='al'||b==='alın')?2:1};
+  if(a==='sil'||a==='iptal'||a==='yanlış') return {a:'undo',len:1};
+  if(a==='yeni') return {a:'next',len:(b&&/^hücre/.test(b))?2:1};
+  if(a==='sonraki'||a==='geç'||a==='ileri'||a==='sıradaki') return {a:'next',len:(b&&/^hücre/.test(b))?2:1};
+  if(a==='duraklat'||a==='dur'||a==='bekle') return {a:paused?'noop':'pause',len:1};
+  if(a==='devam') return {a:paused?'pause':'noop',len:1};
+  if(ba){
+    if(/^(normal|birleşik|negatif|füzyon)/.test(a)) return {a:'c1',len:1,cnt:1};
+    if(/^(ayrık|ayrik|ayrı|split|bölünmüş|pozitif|kırık)/.test(a)) return {a:'c2',len:1,cnt:1};
+    if(/^izole/.test(a)) return {a:'next',len:(b==='3'||b==='üç'||b==='üçlü'||b==='3′')?2:1,cnt:1};
+    if(/^(diğer|diger|atipik)/.test(a)) return {a:'c4',len:1,cnt:1};
+    return null;
+  }
+  if(/^(yeşil|yesil|green|siyah|kara|black|gri)/.test(a)) return {a:'c1',len:1,cnt:1};
+  if(/^(kırmızı|kirmizi|kırmız|turuncu|red|portakal|pembe)/.test(a)) return {a:'c2',len:1,cnt:1};
+  if(a==='hedef') return {a:'c'+C.hk,len:1,cnt:1};
+  if(a==='kontrol') return {a:'c'+(3-C.hk),len:1,cnt:1};
+  const hn=(C.p.hedef||'').toLocaleLowerCase('tr'), kn=(C.p.kontrol||'').toLocaleLowerCase('tr');
+  if(hn && a===hn) return {a:'c'+C.hk,len:1,cnt:1};
+  if(kn && a===kn) return {a:'c'+(3-C.hk),len:1,cnt:1};
+  return null;
+}
+function numAt(w,i){
+  const t=w[i]; if(t==null) return null;
+  if(/^\d{1,3}$/.test(t)) return {n:+t,len:1};
+  if(t in TENW){ const u=w[i+1]; if(u in NUMW && NUMW[u]>0) return {n:TENW[t]+NUMW[u],len:2}; return {n:TENW[t],len:1}; }
+  if(t in NUMW) return {n:NUMW[t],len:1};
+  return null;
+}
+function parseSpeech(text){
+  const s=String(text).toLocaleLowerCase('tr').replace(/[.,!?;:"()\-]/g,' ').replace(/(\d)([a-zçğıöşü])/g,'$1 $2').replace(/([a-zçğıöşü])(\d)/g,'$1 $2');
+  const w=s.split(/\s+/).filter(Boolean).map(normWord);
+  const out=[], bad=[]; let pend=null;
+  for(let i=0;i<w.length;){
+    const num=numAt(w,i);
+    if(num){
+      const c=cmdAt(w,i+num.len);
+      if(c && c.cnt){ pend=num.n; i+=num.len; continue; }
+      if(c && c.a==='undo'){ pend=num.n; i+=num.len; continue; }
+      const last=out[out.length-1];
+      if(last && last.implicit && last.cnt){ last.n=num.n; last.implicit=false; i+=num.len; continue; }
+      bad.push(w.slice(i,i+num.len).join(' ')); i+=num.len; continue;
+    }
+    const c=cmdAt(w,i);
+    if(c){ if(c.a!=='noop') out.push({a:c.a,n:pend!=null?pend:1,implicit:pend==null,cnt:!!c.cnt,txt:w.slice(i,i+c.len).join(' ')}); pend=null; i+=c.len; continue; }
+    if(!FILL.has(w[i])) bad.push(w[i]);
+    i++;
+  }
+  return {out,bad};
+}
+const ANAME={c1:()=>C.p.tip==='ba'?'normal':chName(C,1),c2:()=>C.p.tip==='ba'?'ayrık':chName(C,2),next:()=>C.p.tip==='ba'?'izole 3′':'yeni hücre',c4:()=>'diğer',undo:()=>'geri al',pause:()=>paused?'devam':'duraklat'};
+function handleSpeech(text){
+  const r=parseSpeech(text), done=[];
+  r.out.forEach(x=>{
+    if(x.n>60 || (x.cnt && x.n===0)){ r.bad.push(x.n+' '+x.txt); return; }
+    const ok=act(x.a,false,x.cnt||x.a==='undo'?x.n:undefined);
+    if(ok!==false) done.push((x.cnt&&x.n!==1?x.n+' ':'')+(x.a==='undo'&&x.n>1?x.n+' ':'')+ANAME[x.a]());
+  });
+  if(!r.out.length && r.bad.length) SND.err();
+  $('heard').innerHTML=(done.length?'<span class="ok">✓ '+esc(done.join(' · '))+'</span>':'')+(r.bad.length?' <span class="bad">anlaşılmadı: '+esc(r.bad.join(' '))+'</span>':'');
+}
+window.__fishParse=parseSpeech;
+let rec=null, dict=null, micEngine=null;
+function micUi(){ const b=$('bMic'); b.hidden=!micEngine; b.classList.toggle('on',listening); b.textContent=listening?'Dinliyor…':'Ses'; }
+function nativeSR(){ return window.SpeechRecognition||window.webkitSpeechRecognition||null; }
+function startNative(){
+  const SR=nativeSR(); rec=new SR(); rec.lang='tr-TR'; rec.continuous=true; rec.interimResults=true; rec.maxAlternatives=1;
+  rec.onresult=e=>{ for(let i=e.resultIndex;i<e.results.length;i++){ const r=e.results[i]; if(r.isFinal) handleSpeech(r[0].transcript); else $('heard').innerHTML='<span class="par">'+esc(r[0].transcript)+'</span>'; } };
+  rec.onerror=e=>{ if(e.error==='not-allowed'||e.error==='service-not-allowed'){ listening=false; micUi(); toast('Mikrofon izni verilmedi'); } else if(e.error==='network'){ toast('Ses tanıma için internet bağlantısı gerekiyor'); } else if(e.error==='language-not-supported'){ listening=false; micUi(); toast('Bu cihazda Türkçe ses tanıma yok'); } };
+  rec.onend=()=>{ if(listening){ setTimeout(()=>{ if(listening){ try{ rec.start(); }catch(e){} } },250); } else micUi(); };
+  try{ rec.start(); listening=true; keepAwake(); }catch(e){ toast('Ses tanıma başlatılamadı'); }
+  micUi();
+}
+$('bMic').onclick=()=>{
+  blurAll(); actx();
+  if(listening){
+    listening=false;
+    if(micEngine==='claude' && dict) dict.stop().catch(()=>{});
+    else if(rec){ try{ rec.stop(); }catch(e){} }
+    micUi(); $('heard').textContent=''; return;
+  }
+  if(micEngine==='claude'){
+    dict.start({language:'tr'}).catch(err=>{ listening=false; micUi(); const c=err&&err.code; toast(c==='not_granted'?'Mikrofon izni verilmedi':c==='unavailable'?'Bu görünümde dikte yok':'Dikte başlatılamadı'); });
+    listening=true; micUi(); keepAwake();
+  } else if(micEngine==='native') startNative();
+  $('heard').innerHTML='<span class="par">'+esc(voiceHelp())+'</span>';
+};
+(async()=>{
+  if(window.claude && typeof window.claude.use==='function'){
+    try{ dict=await window.claude.use('dictation'); }catch(e){ dict=null; }
+    if(dict){
+      micEngine='claude';
+      dict.onFinal(({text})=>handleSpeech(text));
+      dict.onPartial(({text})=>{ if(text) $('heard').innerHTML='<span class="par">'+esc(text)+'</span>'; });
+      dict.onState(({state,reason})=>{ listening=state!=='idle'; micUi(); if(reason==='not_granted') toast('Mikrofon izni verilmedi'); else if(reason==='unavailable'){ micEngine=null; micUi(); } });
+      micUi(); return;
+    }
+  }
+  if(nativeSR() && window.top===window && !window.fishDesktop && (location.protocol==='https:'||location.hostname==='localhost')){ micEngine='native'; micUi(); }
+})();
+
+/* ================= YEDEK AL / YÜKLE ================= */
+let dlc=null;
+(async()=>{ if(window.claude && typeof window.claude.use==='function'){ try{ dlc=await window.claude.use('downloads'); }catch(e){ dlc=null; } } })();
+function mergeCases(arr){
+  const byId=new Map(db.cases.map(c=>[c.id,c])); let n=0;
+  arr.forEach(c=>{ if(!c||!c.id||!c.p||!Array.isArray(c.cells)) return; const m=byId.get(c.id); if(!m){ db.cases.push(c); n++; } else if((c.gunc||'')>(m.gunc||'')){ Object.assign(m,c); n++; } });
+  return n;
+}
+$('bExp').onclick=async()=>{
+  blurAll();
+  const name='fish-kayitlar-'+today()+'.json', data=JSON.stringify({ver:2,cases:listed()});
+  if(desk && desk.fs){ try{ await desk.fs.mkdir(dir(),{recursive:true}); await desk.fs.writeFile(dir()+'/'+name,data,'utf8'); toast('Yedek yazıldı: '+dir()+'/'+name); return; }catch(e){} }
+  if(dlc){ try{ await dlc.save({filename:name,data}); toast('Yedek kaydedildi: '+name); }catch(e){ if(!e||e.code!=='declined'){ copy(data); toast('İndirilemedi — yedek metni panoya kopyalandı'); } } return; }
+  try{
+    const f=new File([data],name,{type:'application/json'});
+    if(navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f],title:'FISH Sayacı yedeği'}); return; }
+  }catch(e){ if(e && e.name==='AbortError') return; }
+  try{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([data],{type:'application/json'})); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500); toast('Yedek indirildi: '+name); }
+  catch(e){ copy(data); }
+};
+$('bImp').onclick=()=>{ blurAll(); $('fImp').click(); };
+$('fImp').onchange=async e=>{
+  const f=e.target.files[0]; e.target.value=''; if(!f) return;
+  try{ const d=JSON.parse(await f.text()); const n=mergeCases(Array.isArray(d)?d:d.cases||[]); saveDb(true); render(); recRender(); toast(n+' kayıt eklendi / güncellendi'); }
+  catch(err){ toast('Dosya okunamadı'); }
+};
+
+/* ================= GİRİŞ OLAYLARI ================= */
+const zone=$('zone');
+function tryLock(){ if(!+S.lock||document.pointerLockElement) return; try{ const p=zone.requestPointerLock(); if(p&&p.catch) p.catch(()=>{}); }catch(e){} }
+document.addEventListener('pointerlockchange',()=>zone.classList.toggle('lk',document.pointerLockElement===zone));
+document.addEventListener('mousedown',e=>{
+  if(assigning){ e.preventDefault(); assign('M'+e.button); return; }
+  const locked=document.pointerLockElement===zone;
+  if(!locked && e.target.closest('.ui')) return;
+  if(!locked && document.querySelector('.drawer.open')) closeDrawers();
+  if(e.button!==0) e.preventDefault();
+  actx();
+  const a=map['M'+e.button];
+  if(a){ e.preventDefault(); act(a,e.shiftKey); }
+  if(!locked && e.target.closest('#zone')) tryLock();
+});
+document.addEventListener('mouseup',e=>{ if(e.button>=3) e.preventDefault(); });
+document.addEventListener('auxclick',e=>{ if(!e.target.closest('.ui')||document.pointerLockElement) e.preventDefault(); });
+document.addEventListener('contextmenu',e=>{ if(!e.target.closest('input,textarea')) e.preventDefault(); });
+document.addEventListener('keydown',e=>{
+  if(assigning){ e.preventDefault(); if(e.code==='Escape'){ assigning=null; $('assign').classList.remove('open'); return; } assign('K:'+e.code); return; }
+  if(e.target.matches && e.target.matches('input,select,textarea')){ if(e.key==='Escape'||(e.key==='Enter'&&e.target.tagName!=='TEXTAREA')) e.target.blur(); return; }
+  if($('confirm').classList.contains('open')) return;
+  if($('repModal').classList.contains('open')){ if(e.key==='Escape') $('repModal').classList.remove('open'); return; }
+  if(e.key==='Escape' && document.querySelector('.drawer.open')){ closeDrawers(); return; }
+  if(e.ctrlKey && e.code==='KeyZ'){ e.preventDefault(); act('undo'); return; }
+  if(e.ctrlKey||e.metaKey||e.altKey) return;
+  const a=map['K:'+e.code]; if(!a) return;
+  e.preventDefault(); if(e.repeat) return;
+  actx(); act(a,e.shiftKey);
+});
+window.addEventListener('beforeunload',()=>{ if(window.__fishNoSave) return; saveDb(true); flushFile(); });
+
+/* ================= DOSYA KAYDI (masaüstü) ================= */
+const dir=()=>(S.saveDir||DEF.saveDir).trim().replace(/[\\/]+$/,'');
+const safeName=s=>String(s||'').replace(/[\\/:*?"<>|\s]+/g,'_').replace(/^_+|_+$/g,'').slice(0,60);
+function scheduleFile(){ if(!fileReady) return; clearTimeout(fileT); fileT=setTimeout(flushFile,1200); }
+async function flushFile(){
+  if(!fileReady||!desk) return;
+  try{ await desk.fs.mkdir(dir(),{recursive:true}); await desk.fs.writeFile(dir()+'/kayitlar.json',JSON.stringify(db),'utf8'); }catch(e){}
+}
+async function loadFileDb(){
+  try{
+    await desk.fs.mkdir(dir(),{recursive:true});
+    const p=dir()+'/kayitlar.json';
+    if(await desk.fs.exists(p)){
+      const txt=await desk.fs.readFile(p,'utf8'); const f=JSON.parse(txt);
+      if(f && Array.isArray(f.cases)){
+        const byId=new Map(db.cases.map(c=>[c.id,c])); let ch=0;
+        f.cases.forEach(c=>{ const m=byId.get(c.id); if(!m){ db.cases.push(c); ch++; } else if((c.gunc||'')>(m.gunc||'')){ Object.assign(m,c); ch++; } });
+        if(ch){ C=db.cases.find(c=>c.id===db.current)||C; saveDb(true); render(); }
+      }
+    }
+    fileReady=true; await flushFile(); return true;
+  }catch(e){ return false; }
+}
+async function writeCaseFiles(c){
+  try{
+    if(!fileReady && !(await loadFileDb())) throw new Error('klasör');
+    const name=[safeName(c.m.raporNo)||'olgu',safeName(c.m.blok),safeName(c.p.tip==='ba'?c.p.gen:c.p.hedef),(c.m.tarih||today())].filter(Boolean).join('_')+'.csv';
+    await desk.fs.writeFile(dir()+'/'+name,'﻿'+caseCsv(c),'utf8');
+    await desk.fs.writeFile(dir()+'/ozet.csv','﻿'+SUMH.join(';')+'\n'+listed().map(x=>sumRow(x).map(csvq).join(';')).join('\n')+'\n','utf8');
+    await flushFile(); return true;
+  }catch(e){ return false; }
+}
+
+/* ================= MASAÜSTÜ UYGULAMASI ================= */
+function drawIcon(){
+  const c=document.createElement('canvas'); c.width=c.height=256; const x=c.getContext('2d');
+  x.fillStyle='#070a0e'; x.beginPath(); if(x.roundRect) x.roundRect(0,0,256,256,56); else x.rect(0,0,256,256); x.fill();
+  const g=x.createRadialGradient(112,112,8,128,128,100); g.addColorStop(0,'#4a68e6'); g.addColorStop(1,'#1b2678');
+  x.fillStyle=g; x.beginPath(); x.ellipse(128,130,88,74,-0.35,0,Math.PI*2); x.fill();
+  const dot=(px,py,col)=>{ x.save(); x.shadowColor=col; x.shadowBlur=18; x.fillStyle=col; x.beginPath(); x.arc(px,py,11,0,Math.PI*2); x.fill(); x.restore(); };
+  [[92,118],[150,168]].forEach(p=>dot(p[0],p[1],'#39d98a')); [[126,92],[164,116],[106,158],[176,148]].forEach(p=>dot(p[0],p[1],'#ff5c5c'));
+  return c.toDataURL('image/png');
+}
+const winOpts = m => m ? {backgroundColor:'#05070a',alwaysOnTop:true,minWidth:320,minHeight:220} : {backgroundColor:'#05070a',minWidth:320,minHeight:220};
+(async()=>{
+  let d=null;
+  if(window.fishDesktop){ try{ d=await window.fishDesktop; }catch(e){} }
+  else if(window.claude && typeof window.claude.use==='function'){ try{ d=await window.claude.use('desktop'); }catch(e){} }
+  if(!d) return;
+  if(!d.window){
+    try{ if(await d.install.state()==='available'){ const b=$('bInstall'); b.hidden=false; b.onclick=()=>{ blurAll(); d.install.request().then(r=>{ if(r==='installed') toast('Uygulama kuruluyor'); }).catch(()=>toast('Kurulum başlatılamadı')); }; } }catch(e){}
+    return;
+  }
+  desk=d;
+  d.app.dock.setIcon(drawIcon()).catch(()=>{});
+  let mini=!!S.mini;
+  if(mini){ try{ if(await d.permissions.state('overlay')!=='granted') mini=false; }catch(e){ mini=false; } if(!mini){ S.mini=false; saveSet(); } }
+  try{ await d.window.setOptions(winOpts(mini)); }catch(e){}
+  document.body.classList.toggle('mini',mini);
+  $('bMini').hidden=false; $('bMini').textContent=mini?'Büyük pencere':'Küçük pencere';
+  $('rowDir').hidden=false; $('bRecDir').hidden=false;
+  let fa='granted'; try{ fa=await d.permissions.state('full-access'); }catch(e){}
+  if(fa==='granted') await loadFileDb();
+  render();
+  $('bMini').onclick=async()=>{
+    blurAll(); const m=!S.mini;
+    if(m){ try{ const r=await d.permissions.request(['overlay']); if(r.overlay!=='granted'){ toast('Üstte kalma izni verilmedi'); return; } }catch(e){ toast('Küçük pencere kullanılamıyor'); return; } }
+    try{ await d.window.place(m?{anchor:'top_right',margin:24,width:460,height:340}:{anchor:'center',width:1150,height:800}); }catch(e){}
+    S.mini=m; saveSet();
+    try{ const r=await d.window.setOptions(winOpts(m)); if(r.applied==='next_open') toast('Uygulamayı kapatıp açınca geçerli olacak'); else if(!r.reloading){ document.body.classList.toggle('mini',m); $('bMini').textContent=m?'Büyük pencere':'Küçük pencere'; } }
+    catch(e){ S.mini=!m; saveSet(); toast('Pencere ayarı uygulanamadı'); }
+  };
+  const openDir=async()=>{ blurAll(); try{ await d.fs.mkdir(dir(),{recursive:true}); await d.shell.openPath(dir()); if(!fileReady) loadFileDb(); }catch(e){ toast('Klasör açılamadı'); } };
+  $('bOpenDir').onclick=openDir; $('bRecDir').onclick=openDir;
+})();
+
+rebuildMap(); fillSet(); renderBinds(); render();
+if(isEmpty(C) && !listed().length) setTimeout(()=>openDrawer('dCase'),300);
+}
+</script>
+<script>
+if('serviceWorker' in navigator && location.protocol==='https:'){ window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); }
+</script>
+</body>
+</html>

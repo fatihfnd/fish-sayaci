@@ -1,0 +1,20 @@
+# FISH Sayacı
+
+Mikroskop başında FISH / CISH sinyal sayımı için çevrimdışı çalışan web uygulaması (PWA).
+
+**Adres:** https://fatihfnd.github.io/fish-sayaci/
+
+## Telefona kurulum
+- **iPhone (Safari):** Paylaş > Ana Ekrana Ekle
+- **Android (Chrome):** ⋮ menü > Uygulamayı yükle / Ana ekrana ekle
+
+## Sayım
+- **Dokunmatik:** sol yarı = kanal 1 (yeşil / CISH'te siyah), sağ yarı = kanal 2 (kırmızı), iki parmak = yeni hücre, aşağı kaydır = geri al. Break-apart'ta sol = normal, sağ = ayrık, iki parmak = izole 3′, uzun bas = diğer.
+- **Sesli (Ses düğmesi):** "2 yeşil 3 kırmızı yeni hücre", "geri al", "iki geri al", "duraklat / devam"; break-apart'ta "on normal", "ayrık", "izole", "diğer". Ses tanıma için internet gerekir.
+- **Klavye / fare:** masaüstündeki gibi (Ayarlar'dan atanabilir).
+
+## Veri
+Kayıtlar yalnızca bu cihazın tarayıcısında saklanır; sunucuya hiçbir veri gönderilmez.
+Kayıtlar > "Yedek al" ile .json yedeği alınır; Windows programında "Yedek yükle" ile aktarılır.
+
+Yorum eşikleri: HER2 meme ASCO/CAP 2018, HER2 mide CAP/ASCP/ASCO, ALK Vysis; diğer problar laboratuvar eşiği (olgu bilgilerinden düzenlenebilir).
