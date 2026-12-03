@@ -16,7 +16,7 @@ android {
     defaultConfig {
         applicationId "com.fatihdemir.fishsayaci"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode (System.getenv("FISH_VERSION_CODE") ?: "6").toInteger()
+        versionCode Integer.parseInt(System.getenv("FISH_VERSION_CODE") ?: "6")
         versionName "6.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
