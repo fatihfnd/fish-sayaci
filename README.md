@@ -8,9 +8,12 @@ Mikroskop başında FISH / CISH sinyal sayımı için çevrimdışı çalışan 
 - **iPhone (Safari):** Paylaş > Ana Ekrana Ekle
 - **Android (Chrome):** ⋮ menü > Uygulamayı yükle / Ana ekrana ekle
 
+## Kullanıcılar
+Açılışta "Kim sayıyor?" ekranı gelir; her kullanıcı yalnızca kendi olgularını görür. Tek kullanıcı için "Açılışta sorma" seçilebilir. Açılışta olguya bağlı olmayan boş bir sayım başlar.
+
 ## Sayım
 - **Dokunmatik:** sol yarı = kanal 1 (yeşil / CISH'te siyah), sağ yarı = kanal 2 (kırmızı), iki parmak = yeni hücre, aşağı kaydır = geri al. Break-apart'ta sol = normal, sağ = ayrık, iki parmak = izole 3′, uzun bas = diğer.
-- **Sesli (Ses düğmesi):** "2 yeşil 3 kırmızı yeni hücre", "geri al", "iki geri al", "duraklat / devam"; break-apart'ta "on normal", "ayrık", "izole", "diğer". Ses tanıma için internet gerekir.
+- **Sesli (mikrofon düğmesi — telefonda sağ altta büyük düğme):** "2 yeşil 3 kırmızı yeni hücre", "geri al", "iki geri al", "duraklat / devam"; break-apart'ta "on normal", "ayrık", "izole", "diğer". Ses tanıma için internet gerekir.
 - **Klavye / fare:** masaüstündeki gibi (Ayarlar'dan atanabilir).
 
 ## Barkod

@@ -155,11 +155,28 @@ body.touch #tz{display:block}
 #tz .tl{left:0}#tz .tr{right:0}
 #heard{min-height:20px;font-size:14px;color:var(--mut);text-align:center;max-width:90vw}
 #heard .ok{color:var(--ink)}#heard .bad{color:var(--warn)}#heard .par{opacity:.6}
-#bMic.on{border-color:var(--r);color:var(--r)}
+#bMic{display:inline-flex;align-items:center;gap:6px;background:#12304a;border-color:#2f6ea5;color:#cfe6ff;font-weight:600}
+#bMic svg,#micFab svg{width:18px;height:18px;flex:none}
+#bMic[hidden]{display:none}
+#bMic.on{background:#5a1010;border-color:var(--r);color:#fff;animation:mpulse 1.2s infinite}
+#micFab{position:absolute;right:14px;bottom:14px;width:68px;height:68px;border-radius:50%;display:none;align-items:center;justify-content:center;background:#1d5c94;border:2px solid #6fb2ff;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.5);z-index:3}
+#micFab svg{width:30px;height:30px}
+#micFab.on{background:#b3261e;border-color:#ff9c95;animation:mpulse 1.2s infinite}
+@keyframes mpulse{0%{box-shadow:0 0 0 0 rgba(255,92,92,.6)}70%{box-shadow:0 0 0 14px rgba(255,92,92,0)}100%{box-shadow:0 0 0 0 rgba(255,92,92,0)}}
+#who{position:fixed;inset:0;background:var(--bg);z-index:35;display:none;align-items:center;justify-content:center;padding:20px;user-select:none}
+#who.open{display:flex}
+#who .box{width:min(460px,100%);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+#who h2{margin:0 0 2px;font-size:22px}#who p{margin:0 0 14px;color:var(--mut);font-size:14px}
+#whoList{display:flex;flex-direction:column;gap:8px;margin-bottom:14px;max-height:50vh;overflow:auto}
+.wrow{display:flex;gap:6px}.wrow .wu{flex:1;min-height:52px;font-size:17px;text-align:left;padding:0 14px}.wrow .wu.last{border-color:var(--acc)}
+.wrow .wu small{color:var(--mut);font-size:12px;margin-left:8px}.wrow .wx{min-height:52px;color:var(--mut)}
+#whoNew{display:flex;gap:6px}#whoNew input{font-size:16px}#whoNew button{min-height:42px}
+#bUser{max-width:160px;overflow:hidden;text-overflow:ellipsis}
+@media (prefers-reduced-motion:reduce){#bMic.on,#micFab.on{animation:none}}
 #bMenu{display:none}
 #dMenu .body button{display:block;width:100%;margin:6px 0;min-height:46px;font-size:15px;text-align:left}
 @media(max-width:700px){header h1{display:none}.grid2{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:120px minmax(0,1fr)}
-  header .wide{display:none}#bMenu{display:inline-block}header button{min-height:40px}.casebtn{display:none}#caseLine{display:block}.hsel{max-width:44vw;min-height:40px}.hsel.sm{display:none}#bScan{display:none!important}
+  header .wide{display:none}#bMenu{display:inline-block}header button{min-height:40px}#micFab{display:flex}#micFab[hidden]{display:none}#bMic .ml{display:none}#bUser{display:none}.casebtn{display:none}#caseLine{display:block}.hsel{max-width:44vw;min-height:40px}.hsel.sm{display:none}#bScan{display:none!important}
   .casebtn{max-width:40vw}#zone{padding:6px;gap:1.2vh}
   .cnt .v{font-size:clamp(70px,26vw,200px)}.big.ba{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;width:100%}.big.ba .cnt .v{font-size:clamp(38px,13vw,110px)}.big.ba .cnt .l{font-size:12px}
   .sum{gap:4px 16px}.sum b{font-size:18px}footer{font-size:11px}}
@@ -180,6 +197,7 @@ body.touch #tz{display:block}
   <select id="hProbe" class="hsel" title="Prob — değiştirmek için seçin"></select>
   <select id="hYon" class="hsel sm" title="Yöntem"><option>FISH</option><option>CISH</option></select>
   <button id="bCase" class="casebtn" title="Olgu bilgileri"></button>
+  <button id="bUser" title="Kullanıcı değiştir"></button>
   <span class="sp"></span>
   <button id="bInstall" class="pri" hidden>Uygulama olarak yükle</button>
   <button id="bPause" class="wide" title="Sayımı duraklat / devam">Duraklat</button>
@@ -187,7 +205,7 @@ body.touch #tz{display:block}
   <button id="bSave" class="wide pri" title="Olguyu kaydet (kayıtlar + Excel dosyaları)">Kaydet</button>
   <button id="bCopyTxt" class="wide" title="Rapor metnini panoya kopyala (HBYS'ye yapıştırmak için)">Metni kopyala</button>
   <button id="bScan" hidden title="Kamerayla barkod okut">Barkod</button>
-  <button id="bMic" hidden title="Sesli komut: '2 yeşil 3 kırmızı yeni hücre', 'geri al'">Ses</button>
+  <button id="bMic" hidden title="Sesli sayım: '2 yeşil 3 kırmızı yeni hücre', 'geri al'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><path d="M12 18v4"/><path d="M8 22h8"/></svg><span class="ml">Sesli sayım</span></button>
   <button id="bRep" class="wide" title="Raporu göster, yazdır, kaydet">Rapor</button>
   <button id="bRec" class="wide" title="Kayıtlı olgular">Kayıtlar</button>
   <button id="bList" class="wide">Hücreler</button>
@@ -208,6 +226,7 @@ body.touch #tz{display:block}
   <div id="heard"></div>
   <div class="chips" id="chips"></div>
   <div id="tz"><div class="mid"></div><span class="tl" id="tzl"></span><span class="tr" id="tzr"></span></div>
+  <button id="micFab" class="ui" hidden aria-label="Sesli sayım"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><path d="M12 18v4"/><path d="M8 22h8"/></svg></button>
   <div id="paused">DURAKLATILDI</div>
 </main>
 <footer id="hint"></footer>
@@ -226,6 +245,7 @@ body.touch #tz{display:block}
     <button data-proxy="bSave">Kaydet</button>
     <button data-proxy="bCopyTxt">Metni kopyala</button>
     <button data-proxy="bCase">Olgu bilgileri</button>
+    <button data-proxy="bUser">Kullanıcı değiştir</button>
     <button data-proxy="bPause">Duraklat / devam</button>
     <button data-proxy="bRep">Rapor</button>
     <button data-proxy="bRec">Kayıtlar</button>
@@ -302,6 +322,12 @@ body.touch #tz{display:block}
   <div id="scanRes"></div>
   <div class="sbar"><div id="scanMsg">Barkodu çerçeveye getirin</div><button id="scanTorch" hidden>Fener</button><button id="scanClose">Kapat</button></div>
 </div>
+<div id="who" class="ui"><div class="box">
+  <h2>FISH Sayacı</h2><p>Kim sayıyor? Her kullanıcı yalnızca kendi olgularını görür.</p>
+  <div id="whoList"></div>
+  <div id="whoNew"><input type="text" id="whoName" placeholder="Yeni kullanıcı: ad soyad" autocomplete="off"><button id="whoAdd" class="pri">Ekle</button></div>
+  <label class="chk note" style="margin-top:12px"><input type="checkbox" id="whoSkip"> Açılışta sorma, son kullanıcıyla başla</label>
+</div></div>
 <div id="toast"></div>
 
 <script>
@@ -364,7 +390,7 @@ try{ const s=JSON.parse(localStorage.getItem(SKEY)||'null'); if(s) Object.assign
 try{ const d=JSON.parse(localStorage.getItem(DBKEY)||'null'); if(d&&Array.isArray(d.cases)) db=d; }catch(e){}
 for(const a in DEF_BIND) if(!Array.isArray(S.bind[a])) S.bind[a]=DEF_BIND[a].slice();
 const saveSet=()=>{ try{ localStorage.setItem(SKEY,JSON.stringify(S)); }catch(e){} };
-let dbT=null, fileT=null, desk=null, fileReady=false, listening=false, touchUsed=false;
+let dbT=null, fileT=null, desk=null, fileReady=false, listening=false, touchUsed=false, U=null;
 function saveDb(now){
   clearTimeout(dbT);
   const w=()=>{ try{ localStorage.setItem(DBKEY,JSON.stringify(db)); }catch(e){} };
@@ -373,10 +399,11 @@ function saveDb(now){
 }
 
 function newCase(from){
+  const _uid=U?U.id:null;
   const p=from?from.p:Object.assign({},PROBES[0]);
   return {id:uid(),olus:new Date().toISOString(),gunc:new Date().toISOString(),durum:'devam',
     m:{kurum:from?from.m.kurum:'',degerlendiren:(from&&from.m.degerlendiren)||S.deg||'',kit:from?from.m.kit:'',tarih:today()},
-    yontem:from?from.yontem:'FISH',p:JSON.parse(JSON.stringify(p)),tek:from?!!from.tek:false,hk:from?from.hk:hkDefault(p,'FISH'),cells:[],cur:{a:0,b:0}};
+    yontem:from?from.yontem:'FISH',p:JSON.parse(JSON.stringify(p)),tek:from?!!from.tek:false,hk:from?from.hk:hkDefault(p,'FISH'),cells:[],cur:{a:0,b:0},uid:_uid};
 }
 function isEmptyRaw(c){ return !(c.cells&&c.cells.length) && !(c.m&&(c.m.raporNo||c.m.hasta||c.m.blok)); }
 /* v1'den taşıma */
@@ -398,8 +425,18 @@ try{
   }
 }catch(e){}
 
-let C = db.cases.find(c=>c.id===db.current);
-if(!C){ C=newCase(db.cases[db.cases.length-1]); db.cases.push(C); db.current=C.id; saveDb(true); }
+/* ---- kullanıcılar ---- */
+if(!Array.isArray(db.users)) db.users=[];
+U=db.users.find(u=>u.id===db.curUser)||null;
+db.cases=db.cases.filter(c=>!isEmptyRaw(c));
+const userCases = () => db.cases.filter(c=>U && c.uid===U.id);
+function startDraft(){
+  const mine=userCases().slice().sort((a,b)=>(a.gunc||'').localeCompare(b.gunc||''));
+  const last=mine[mine.length-1];
+  const n=newCase(last); n.uid=U?U.id:null; if(!n.m.degerlendiren && U) n.m.degerlendiren=U.name;
+  db.cases.push(n); C=n; db.current=n.id;
+}
+let C=null; startDraft();
 const isEmpty = c => !c.cells.length && !c.cur.a && !c.cur.b && !c.m.raporNo && !c.m.hasta && !c.m.blok;
 
 /* ================= SES ================= */
@@ -536,7 +573,7 @@ function act(a,shift,count){
 function caseTitle(c){
   const m=c.m, parts=[];
   if(m.raporNo) parts.push(m.raporNo); if(m.blok) parts.push('Blok '+m.blok);
-  return parts.join(' · ') || 'Adsız olgu';
+  return parts.join(' · ') || (c.cells.length||c.cur.a||c.cur.b ? 'Adsız sayım' : 'Yeni sayım — olgu bilgisi yok');
 }
 function keyName(c){
   const M={M0:'Sol tık',M1:'Orta tık',M2:'Sağ tık',M3:'Yan tuş (geri)',M4:'Yan tuş (ileri)'};
@@ -554,6 +591,7 @@ function render(){
   if($('hProbe').value!==p.id) $('hProbe').value=p.id;
   if($('hYon').value!==C.yontem) $('hYon').value=C.yontem;
   $('caseLine').textContent=caseTitle(C)+(C.durum==='tamam'?' · sonuçlandı':'');
+  $('bUser').textContent=U?U.name:'Kullanıcı seç';
   $('bCase').innerHTML='<b>'+esc(caseTitle(C))+'</b> <small>· '+esc(p.tip==='ba'?p.gen+' BA':p.hedef+(C.tek?'':'/'+p.kontrol))+' · '+esc(C.yontem)+(C.durum==='tamam'?' · sonuçlandı':'')+'</small>';
   if(ba){
     $('cellno').innerHTML='Değerlendirilen hücre <b>'+s.n+'</b> / '+esc(p.hucre);
@@ -843,7 +881,7 @@ function sumRow(c){
   return [trDate(c.m.tarih),c.m.kurum,c.m.raporNo,c.m.blok,c.m.hasta,c.m.protokol,c.m.organ,c.m.biyopsi,c.m.onTani,c.yontem,probeLabel(c),c.m.kit,s.n,
     ba?'':fmt(s.mT,3),ba||c.tek?'':fmt(s.mK,3),ba||c.tek?'':fmt(s.q,3),ba?fmt(s.pct,1):'',it?it.sonuc:'',c.durum==='tamam'?'Sonuçlandı':'Devam',c.m.degerlendiren].map(v=>v==null?'':v);
 }
-const listed = () => db.cases.filter(c=>!isEmpty(c));
+const listed = () => db.cases.filter(c=>!isEmpty(c) && U && c.uid===U.id);
 /* ---- değer hafızası ---- */
 const COMBO={kurum:[],istem:[],organ:ORGAN,biyopsi:BIYOPSI,kit:KIT,degerlendiren:[],fiks:[]};
 function initVals(){
@@ -930,7 +968,7 @@ function caseXlsx(c){
 const caseFileName = c => [safeName(c.m.raporNo)||'olgu',safeName(c.m.blok),safeName(c.p.tip==='ba'?c.p.gen:c.p.hedef),(c.m.tarih||today())].filter(Boolean).join('_');
 const XMIME='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 async function offerFile(name,data,mime){
-  if(desk && desk.fs){ try{ await desk.fs.mkdir(dir(),{recursive:true}); await desk.fs.writeFile(dir()+'/'+name,data); toast('Yazıldı: '+dir()+'/'+name); return true; }catch(e){ toast(lockMsg(e,name)); return false; } }
+  if(desk && desk.fs){ try{ await desk.fs.mkdir(udir(),{recursive:true}); await desk.fs.writeFile(udir()+'/'+name,data); toast('Yazıldı: '+udir()+'/'+name); return true; }catch(e){ toast(lockMsg(e,name)); return false; } }
   if(dlc){ try{ await dlc.save({filename:name,data}); toast('Kaydedildi: '+name); return true; }catch(e){ if(e&&e.code==='declined') return false; } }
   try{ const f=new File([data],name,{type:mime}); if(navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f],title:name}); return true; } }catch(e){ if(e&&e.name==='AbortError') return false; }
   try{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([data],{type:mime})); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500); toast('İndirildi: '+name); return true; }catch(e){ toast('Dosya verilemedi'); return false; }
@@ -948,7 +986,7 @@ function recRender(){
   const q=$('recQ').value.trim().toLocaleLowerCase('tr'), f=$('recF').value;
   const arr=listed().filter(c=>(!f||c.durum===f)).filter(c=>!q||[c.m.raporNo,c.m.blok,c.m.hasta,c.m.protokol,c.m.kurum,c.m.organ,c.m.onTani,probeLabel(c),c.yontem].join(' ').toLocaleLowerCase('tr').includes(q))
     .sort((a,b)=>(b.gunc||'').localeCompare(a.gunc||''));
-  $('recInfo').textContent=listed().length+' kayıt · '+(fileReady?'Dosya: '+dir()+'/kayitlar.json':'Bu bilgisayardaki uygulama verisinde saklanıyor');
+  $('recInfo').textContent=(U?U.name+' — ':'')+listed().length+' kayıt · '+(fileReady?'Excel: '+udir():'Bu cihazda saklanıyor');
   $('recList').innerHTML=arr.map(c=>{ const s=stats(c), it=interpret(c,s);
     return '<div class="rec'+(c.id===C.id?' cur':'')+'"><div><div class="t">'+esc(caseTitle(c))+(c.m.hasta?' — '+esc(c.m.hasta):'')+'<span class="tag">'+(c.durum==='tamam'?'sonuçlandı':'devam')+'</span></div>'
       +'<div class="d">'+esc([trDate(c.m.tarih),c.m.kurum,c.m.organ,c.yontem+' · '+probeLabel(c),s.n+' hücre'].filter(Boolean).join(' · '))+'</div>'
@@ -1015,7 +1053,7 @@ $('bFull').onclick=()=>{ blurAll(); if(desk && desk.window.toggleFullscreen){ de
 $('bNew').onclick=()=>{
   blurAll();
   if(isEmpty(C)){ openDrawer('dCase'); return; }
-  rememberAll(C); const n=newCase(C); db.cases.push(n); switchTo(n); toast('Yeni olgu — önceki olgu Kayıtlar\'da'); openDrawer('dCase');
+  rememberAll(C); const n=newCase(C); if(!n.m.degerlendiren&&U) n.m.degerlendiren=U.name; db.cases.push(n); switchTo(n); toast('Yeni olgu — önceki olgu Kayıtlar\'da'); openDrawer('dCase');
 };
 $('tb').addEventListener('click',e=>{ const b=e.target.closest('[data-del]'); if(!b) return; snap(); C.cells.splice(+b.dataset.del,1); touch(); render(); toast('Hücre silindi — Geri al ile dönülebilir'); });
 
@@ -1130,7 +1168,7 @@ function handleSpeech(text){
 }
 window.__fishParse=parseSpeech;
 let rec=null, dict=null, micEngine=null;
-function micUi(){ const b=$('bMic'); b.hidden=!micEngine; b.classList.toggle('on',listening); b.textContent=listening?'Dinliyor…':'Ses'; }
+function micUi(){ const b=$('bMic'), f=$('micFab'); b.hidden=!micEngine; f.hidden=!micEngine; b.classList.toggle('on',listening); f.classList.toggle('on',listening); b.querySelector('.ml').textContent=listening?'Dinliyor — durdur':'Sesli sayım'; b.title=listening?'Dinlemeyi durdur':'Sesli sayım: \'2 yeşil 3 kırmızı yeni hücre\', \'geri al\''; }
 function nativeSR(){ return window.SpeechRecognition||window.webkitSpeechRecognition||null; }
 function startNative(){
   const SR=nativeSR(); rec=new SR(); rec.lang='tr-TR'; rec.continuous=true; rec.interimResults=true; rec.maxAlternatives=1;
@@ -1140,6 +1178,7 @@ function startNative(){
   try{ rec.start(); listening=true; keepAwake(); }catch(e){ toast('Ses tanıma başlatılamadı'); }
   micUi();
 }
+$('micFab').addEventListener('click',()=>$('bMic').click());
 $('bMic').onclick=()=>{
   blurAll(); actx();
   if(listening){
@@ -1172,14 +1211,15 @@ $('bMic').onclick=()=>{
 let dlc=null;
 (async()=>{ if(window.claude && typeof window.claude.use==='function'){ try{ dlc=await window.claude.use('downloads'); }catch(e){ dlc=null; } } })();
 function mergeCases(arr){
+  const known=new Set(db.users.map(u=>u.id)); arr.forEach(c=>{ if(c&&(!c.uid||!known.has(c.uid))&&U) c.uid=U.id; });
   const byId=new Map(db.cases.map(c=>[c.id,c])); let n=0;
   arr.forEach(c=>{ if(!c||!c.id||!c.p||!Array.isArray(c.cells)) return; const m=byId.get(c.id); if(!m){ db.cases.push(c); n++; } else if((c.gunc||'')>(m.gunc||'')){ Object.assign(m,c); n++; } });
   return n;
 }
 $('bExp').onclick=async()=>{
   blurAll();
-  const name='fish-kayitlar-'+today()+'.json', data=JSON.stringify({ver:2,cases:listed()});
-  if(desk && desk.fs){ try{ await desk.fs.mkdir(dir(),{recursive:true}); await desk.fs.writeFile(dir()+'/'+name,data,'utf8'); toast('Yedek yazıldı: '+dir()+'/'+name); return; }catch(e){} }
+  const name='fish-kayitlar-'+(U?safeName(U.name)+'-':'')+today()+'.json', data=JSON.stringify({ver:2,users:U?[U]:[],cases:listed()});
+  if(desk && desk.fs){ try{ await desk.fs.mkdir(udir(),{recursive:true}); await desk.fs.writeFile(udir()+'/'+name,data,'utf8'); toast('Yedek yazıldı: '+udir()+'/'+name); return; }catch(e){} }
   if(dlc){ try{ await dlc.save({filename:name,data}); toast('Yedek kaydedildi: '+name); }catch(e){ if(!e||e.code!=='declined'){ copy(data); toast('İndirilemedi — yedek metni panoya kopyalandı'); } } return; }
   try{
     const f=new File([data],name,{type:'application/json'});
@@ -1294,6 +1334,7 @@ document.addEventListener('keydown',e=>{
   if(assigning){ e.preventDefault(); if(e.code==='Escape'){ assigning=null; $('assign').classList.remove('open'); return; } assign('K:'+e.code); return; }
   if(e.target.matches && e.target.matches('input,select,textarea')){ if(e.key==='Escape'||(e.key==='Enter'&&e.target.tagName!=='TEXTAREA')) e.target.blur(); return; }
   if($('confirm').classList.contains('open')||$('scan').classList.contains('open')) return;
+  if($('who').classList.contains('open')){ return; }
   if($('repModal').classList.contains('open')){ if(e.key==='Escape') $('repModal').classList.remove('open'); return; }
   if(e.key==='Escape' && document.querySelector('.drawer.open')){ closeDrawers(); return; }
   if(e.ctrlKey && e.code==='KeyZ'){ e.preventDefault(); act('undo'); return; }
@@ -1306,6 +1347,7 @@ window.addEventListener('beforeunload',()=>{ if(window.__fishNoSave) return; sav
 
 /* ================= DOSYA KAYDI (masaüstü) ================= */
 const dir=()=>(S.saveDir||DEF.saveDir).trim().replace(/[\\/]+$/,'');
+const udir=()=>dir()+(U?'/'+(safeName(U.name)||'kullanici'):'');
 const safeName=s=>String(s||'').replace(/[\\/:*?"<>|\s]+/g,'_').replace(/^_+|_+$/g,'').slice(0,60);
 function scheduleFile(){ if(!fileReady) return; clearTimeout(fileT); fileT=setTimeout(flushFile,1200); }
 async function flushFile(){
@@ -1321,7 +1363,8 @@ async function loadFileDb(){
       if(f && Array.isArray(f.cases)){
         const byId=new Map(db.cases.map(c=>[c.id,c])); let ch=0;
         f.cases.forEach(c=>{ const m=byId.get(c.id); if(!m){ db.cases.push(c); ch++; } else if((c.gunc||'')>(m.gunc||'')){ Object.assign(m,c); ch++; } });
-        if(ch){ C=db.cases.find(c=>c.id===db.current)||C; saveDb(true); render(); }
+        if(Array.isArray(f.users)){ const ids=new Set(db.users.map(u=>u.id)); f.users.forEach(u=>{ if(u&&u.id&&!ids.has(u.id)){ db.users.push(u); ch++; } }); }
+        if(ch){ saveDb(true); render(); if($('who').classList.contains('open')) whoRender(); }
       }
     }
     fileReady=true; await flushFile(); return true;
@@ -1334,8 +1377,10 @@ async function writeCaseFiles(c){
   const errs=[], files=[];
   try{ await desk.fs.mkdir(dir(),{recursive:true}); }catch(e){ return {ok:false,msg:'Klasör oluşturulamadı: '+dir()}; }
   if(!fileReady) await loadFileDb();
-  if(c.cells.length){ const n=caseFileName(c)+'.xlsx'; try{ await desk.fs.writeFile(dir()+'/'+n,caseXlsx(c)); files.push(n); }catch(e){ errs.push(lockMsg(e,n)); } }
-  try{ await desk.fs.writeFile(dir()+'/ozet.xlsx',ozetXlsx()); files.push('ozet.xlsx'); }catch(e){ errs.push(lockMsg(e,'ozet.xlsx')); }
+  try{ await desk.fs.mkdir(udir(),{recursive:true}); }catch(e){}
+  const sub=U?(safeName(U.name)||'kullanici')+'/':'';
+  if(c.cells.length){ const n=caseFileName(c)+'.xlsx'; try{ await desk.fs.writeFile(udir()+'/'+n,caseXlsx(c)); files.push(sub+n); }catch(e){ errs.push(lockMsg(e,n)); } }
+  try{ await desk.fs.writeFile(udir()+'/ozet.xlsx',ozetXlsx()); files.push(sub+'ozet.xlsx'); }catch(e){ errs.push(lockMsg(e,'ozet.xlsx')); }
   fileReady=true; await flushFile();
   return {ok:!errs.length,files,msg:errs.join(' ')};
 }
@@ -1383,8 +1428,42 @@ const winOpts = m => m ? {backgroundColor:'#05070a',alwaysOnTop:true,minWidth:32
   $('bOpenDir').onclick=openDir; $('bRecDir').onclick=openDir;
 })();
 
+/* ---- kullanıcı seçimi ---- */
+function whoRender(){
+  const cnt=id=>db.cases.filter(c=>c.uid===id && !isEmpty(c)).length;
+  $('whoList').innerHTML=db.users.length? db.users.map(u=>'<div class="wrow"><button class="wu'+(u.id===db.curUser?' last':'')+'" data-wu="'+u.id+'">'+esc(u.name)+'<small>'+cnt(u.id)+' olgu</small></button><button class="wx" data-wx="'+u.id+'" title="Kullanıcıyı sil">×</button></div>').join('') : '<p class="note">Henüz kullanıcı yok. Adınızı yazıp "Ekle"ye basın.</p>';
+  $('whoSkip').checked=!!S.skipWho;
+}
+function openWho(){ closeDrawers(); whoRender(); $('who').classList.add('open'); setTimeout(()=>{ const b=document.querySelector('#whoList .wu.last')||document.querySelector('#whoList .wu'); if(b) b.focus(); else $('whoName').focus(); },50); }
+function pickUser(id){
+  const u=db.users.find(x=>x.id===id); if(!u) return;
+  if(C && isEmpty(C)) db.cases=db.cases.filter(x=>x.id!==C.id);
+  U=u; db.curUser=u.id; startDraft(); hist=[]; saveDb(true);
+  $('who').classList.remove('open'); render(); toast(u.name+' — yeni sayım');
+}
+$('whoAdd').onclick=()=>{
+  const nm=$('whoName').value.trim(); if(!nm){ $('whoName').focus(); return; }
+  if(db.users.some(u=>u.name.toLocaleLowerCase('tr')===nm.toLocaleLowerCase('tr'))){ toast('Bu ad zaten var'); return; }
+  const u={id:uid(),name:nm}; const first=!db.users.length; db.users.push(u);
+  if(first) db.cases.forEach(c=>{ if(!c.uid) c.uid=u.id; });
+  if(!S.deg){ S.deg=nm; saveSet(); }
+  $('whoName').value=''; saveDb(true); pickUser(u.id);
+};
+$('whoName').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); $('whoAdd').click(); } });
+$('whoSkip').onchange=e=>{ S.skipWho=e.target.checked; saveSet(); };
+$('whoList').addEventListener('click',e=>{
+  const b=e.target.closest('[data-wu]'); if(b){ pickUser(b.dataset.wu); return; }
+  const x=e.target.closest('[data-wx]'); if(!x) return;
+  const u=db.users.find(v=>v.id===x.dataset.wx); const n=db.cases.filter(c=>c.uid===u.id&&!isEmpty(c)).length;
+  ask(n? '"'+u.name+'" kullanıcısı ve ona ait '+n+' olgu kaydı silinecek. Emin misiniz?' : '"'+u.name+'" kullanıcısı silinsin mi?',()=>{
+    db.cases=db.cases.filter(c=>c.uid!==u.id); db.users=db.users.filter(v=>v.id!==u.id); if(db.curUser===u.id) db.curUser=null; if(U&&U.id===u.id){ U=null; startDraft(); hist=[]; }
+    saveDb(true); whoRender(); render(); toast('Silindi');
+  });
+});
+$('bUser').onclick=()=>{ blurAll(); openWho(); };
+
 initVals(); buildHeaderProbe(); rebuildMap(); fillSet(); renderBinds(); render();
-if(isEmpty(C) && !listed().length) setTimeout(()=>openDrawer('dCase'),300);
+if(!U || !S.skipWho) openWho();
 }
 </script>
 <script>
