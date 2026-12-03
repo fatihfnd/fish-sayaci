@@ -1,0 +1,74 @@
+name: Android uygulaması
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'zxing.min.js'
+      - 'android-app/**'
+      - '.github/workflows/android.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: android-app/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Bağımlılıkları kur
+        working-directory: android-app
+        run: npm ci
+
+      - name: Web uygulamasını Android projesine aktar
+        working-directory: android-app
+        run: |
+          node scripts/copy-web.js
+          npx cap sync android
+
+      - name: Yükleme anahtarını hazırla (varsa)
+        env:
+          KS: ${{ secrets.FISH_KEYSTORE_B64 }}
+        run: |
+          echo "FISH_VERSION_CODE=$((100 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            echo "FISH_KEYSTORE_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+            echo "İmzalı sürüm derlenecek."
+          else
+            echo "::warning::FISH_KEYSTORE_B64 tanımlı değil — AAB imzasız olacak (Play'e yüklenemez). Test APK'sı yine üretilir."
+          fi
+
+      - name: Derle (test APK + Play AAB)
+        working-directory: android-app/android
+        env:
+          FISH_KEYSTORE_PASSWORD: ${{ secrets.FISH_KEYSTORE_PASSWORD }}
+          FISH_KEY_ALIAS: ${{ secrets.FISH_KEY_ALIAS }}
+          FISH_KEY_PASSWORD: ${{ secrets.FISH_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug bundleRelease
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FISH-Sayaci-test-APK
+          path: android-app/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FISH-Sayaci-Play-AAB
+          path: android-app/android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 30

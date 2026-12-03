@@ -1,0 +1,11 @@
+{
+  "appId": "com.fatihdemir.fishsayaci",
+  "appName": "FISH Sayacı",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#05070a"
+  },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 0 }
+  }
+}
