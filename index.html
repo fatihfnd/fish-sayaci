@@ -158,6 +158,7 @@ body.touch #tz{display:block}
 #bMic{display:inline-flex;align-items:center;gap:6px;background:#12304a;border-color:#2f6ea5;color:#cfe6ff;font-weight:600}
 #bMic svg,#micFab svg{width:18px;height:18px;flex:none}
 #bMic[hidden]{display:none}
+#bMic .ms{display:none}
 #bMic.on{background:#5a1010;border-color:var(--r);color:#fff;animation:mpulse 1.2s infinite}
 #micFab{position:absolute;right:14px;bottom:14px;width:68px;height:68px;border-radius:50%;display:none;align-items:center;justify-content:center;background:#1d5c94;border:2px solid #6fb2ff;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.5);z-index:3}
 #micFab svg{width:30px;height:30px}
@@ -176,7 +177,7 @@ body.touch #tz{display:block}
 #bMenu{display:none}
 #dMenu .body button{display:block;width:100%;margin:6px 0;min-height:46px;font-size:15px;text-align:left}
 @media(max-width:700px){header h1{display:none}.grid2{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:120px minmax(0,1fr)}
-  header .wide{display:none}#bMenu{display:inline-block}header button{min-height:40px}#micFab{display:flex}#micFab[hidden]{display:none}#bMic .ml{display:none}#bUser{display:none}.casebtn{display:none}#caseLine{display:block}.hsel{max-width:44vw;min-height:40px}.hsel.sm{display:none}#bScan{display:none!important}
+  header .wide{display:none}#bMenu{display:inline-block}header button{min-height:40px}#bMic .ml{display:none}#bMic .ms{display:inline}#bMic{min-height:40px;padding:0 12px}#bUser{display:none}.casebtn{display:none}#caseLine{display:block}.hsel{max-width:44vw;min-height:40px}.hsel.sm{display:none}#bScan{display:none!important}
   .casebtn{max-width:40vw}#zone{padding:6px;gap:1.2vh}
   .cnt .v{font-size:clamp(70px,26vw,200px)}.big.ba{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;width:100%}.big.ba .cnt .v{font-size:clamp(38px,13vw,110px)}.big.ba .cnt .l{font-size:12px}
   .sum{gap:4px 16px}.sum b{font-size:18px}footer{font-size:11px}}
@@ -205,7 +206,7 @@ body.touch #tz{display:block}
   <button id="bSave" class="wide pri" title="Olguyu kaydet (kayıtlar + Excel dosyaları)">Kaydet</button>
   <button id="bCopyTxt" class="wide" title="Rapor metnini panoya kopyala (HBYS'ye yapıştırmak için)">Metni kopyala</button>
   <button id="bScan" hidden title="Kamerayla barkod okut">Barkod</button>
-  <button id="bMic" hidden title="Sesli sayım: '2 yeşil 3 kırmızı yeni hücre', 'geri al'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><path d="M12 18v4"/><path d="M8 22h8"/></svg><span class="ml">Sesli sayım</span></button>
+  <button id="bMic" hidden title="Sesli sayım: '2 yeşil 3 kırmızı yeni hücre', 'geri al'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><path d="M12 18v4"/><path d="M8 22h8"/></svg><span class="ml">Sesli sayım</span><span class="ms">Ses</span></button>
   <button id="bRep" class="wide" title="Raporu göster, yazdır, kaydet">Rapor</button>
   <button id="bRec" class="wide" title="Kayıtlı olgular">Kayıtlar</button>
   <button id="bList" class="wide">Hücreler</button>
@@ -226,7 +227,6 @@ body.touch #tz{display:block}
   <div id="heard"></div>
   <div class="chips" id="chips"></div>
   <div id="tz"><div class="mid"></div><span class="tl" id="tzl"></span><span class="tr" id="tzr"></span></div>
-  <button id="micFab" class="ui" hidden aria-label="Sesli sayım"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><path d="M12 18v4"/><path d="M8 22h8"/></svg></button>
   <div id="paused">DURAKLATILDI</div>
 </main>
 <footer id="hint"></footer>
@@ -1168,7 +1168,7 @@ function handleSpeech(text){
 }
 window.__fishParse=parseSpeech;
 let rec=null, dict=null, micEngine=null;
-function micUi(){ const b=$('bMic'), f=$('micFab'); b.hidden=!micEngine; f.hidden=!micEngine; b.classList.toggle('on',listening); f.classList.toggle('on',listening); b.querySelector('.ml').textContent=listening?'Dinliyor — durdur':'Sesli sayım'; b.title=listening?'Dinlemeyi durdur':'Sesli sayım: \'2 yeşil 3 kırmızı yeni hücre\', \'geri al\''; }
+function micUi(){ const b=$('bMic'); b.hidden=!micEngine; b.classList.toggle('on',listening); b.querySelector('.ml').textContent=listening?'Dinliyor — durdur':'Sesli sayım'; b.querySelector('.ms').textContent=listening?'Dur':'Ses'; b.title=listening?'Dinlemeyi durdur':'Sesli sayım: \'2 yeşil 3 kırmızı yeni hücre\', \'geri al\''; }
 function nativeSR(){ return window.SpeechRecognition||window.webkitSpeechRecognition||null; }
 function startNative(){
   const SR=nativeSR(); rec=new SR(); rec.lang='tr-TR'; rec.continuous=true; rec.interimResults=true; rec.maxAlternatives=1;
@@ -1178,7 +1178,6 @@ function startNative(){
   try{ rec.start(); listening=true; keepAwake(); }catch(e){ toast('Ses tanıma başlatılamadı'); }
   micUi();
 }
-$('micFab').addEventListener('click',()=>$('bMic').click());
 $('bMic').onclick=()=>{
   blurAll(); actx();
   if(listening){
