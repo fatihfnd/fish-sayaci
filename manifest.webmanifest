@@ -1,6 +1,6 @@
 {
-  "name": "FISH Sayacı",
-  "short_name": "FISH Sayacı",
+  "name": "FISHtap",
+  "short_name": "FISHtap",
   "description": "Mikroskop başında FISH/CISH sinyal sayımı, kayıt ve rapor",
   "lang": "tr",
   "start_url": "./",

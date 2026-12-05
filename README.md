@@ -1,4 +1,4 @@
-# FISH Sayacı
+# FISHtap — FISH/CISH sinyal sayacı
 
 Mikroskop başında FISH / CISH sinyal sayımı için çevrimdışı çalışan web uygulaması (PWA).
 

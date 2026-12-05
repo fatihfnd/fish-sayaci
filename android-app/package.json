@@ -2,7 +2,7 @@
   "name": "fish-sayaci-android",
   "version": "6.0.0",
   "private": true,
-  "description": "FISH Sayacı / FISH Counter — Android",
+  "description": "FISHtap — Android",
   "scripts": {
     "copy-web": "node scripts/copy-web.js",
     "sync": "npm run copy-web && npx cap sync android"

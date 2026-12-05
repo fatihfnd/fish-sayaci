@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">FISH Counter</string>
-    <string name="title_activity_main">FISH Counter</string>
+    <string name="app_name">FISHtap</string>
+    <string name="title_activity_main">FISHtap</string>
     <string name="package_name">com.fatihdemir.fishsayaci</string>
     <string name="custom_url_scheme">com.fatihdemir.fishsayaci</string>
 </resources>
