@@ -814,7 +814,7 @@ function resRows(c,s){
     rows.push([L('Ayrık (split) sinyal','Split signal'),s.k.s+' (%'+fmt(s.k.s/s.n*100,1)+')']);
     rows.push([L('İzole 3′ sinyal','Isolated 3′ signal'),s.k.i+' (%'+fmt(s.k.i/s.n*100,1)+')']);
     rows.push([L('Diğer / atipik patern','Other / atypical pattern'),s.k.x+' (%'+fmt(s.k.x/s.n*100,1)+')']);
-    rows.push([L('Pozitif hücre oranı (ayrık + izole 3′)','Positive cells (split + isolated 3′)'),'%'+fmt(s.pct,1)+' ('+s.pos+'/'+s.n+')']);
+    rows.push([L('Pozitif hücre oranı (ayrık + izole 3′)','Positive cells (split + isolated 3′)'),L('%'+fmt(s.pct,1),fmt(s.pct,1)+'%')+' ('+s.pos+'/'+s.n+')']);
   } else {
     rows.push([L('Ortalama ','Mean ')+p.hedef+L(' sinyali / hücre',' signals / cell'),fmt(s.mT)]);
     rows.push([p.hedef+L(' sinyal aralığı',' signal range'),s.tmin+'–'+s.tmax]);
@@ -822,7 +822,7 @@ function resRows(c,s){
       rows.push([L('Ortalama ','Mean ')+p.kontrol+L(' sinyali / hücre',' signals / cell'),fmt(s.mK)]);
       rows.push([p.kontrol+L(' sinyal aralığı',' signal range'),s.kmin+'–'+s.kmax]);
       rows.push([p.hedef+'/'+p.kontrol+L(' oranı',' ratio'),fmt(s.q)]);
-      if(p.kural==='del') rows.push([L('Delesyon paterni gösteren hücre (','Cells with deletion pattern (')+p.hedef+' < '+p.kontrol+')','%'+fmt(s.delPct,1)]);
+      if(p.kural==='del') rows.push([L('Delesyon paterni gösteren hücre (','Cells with deletion pattern (')+p.hedef+' < '+p.kontrol+')',L('%'+fmt(s.delPct,1),fmt(s.delPct,1)+'%')]);
     }
     rows.push([L('Toplam sinyal','Total signals'),p.hedef+' '+s.T+(c.tek?'':', '+p.kontrol+' '+s.K)]);
   }
@@ -831,7 +831,7 @@ function resRows(c,s){
 function infoRows(c){
   const m=c.m, ys=[m.yas,m.cinsiyet].filter(Boolean).join(' / ');
   return [[L('Rapor no','Report no'),m.raporNo],[L('Blok / lam','Block / slide'),m.blok],[L('Hasta','Patient'),m.hasta],[L('Protokol no','Protocol no'),m.protokol],[L('Yaş / cinsiyet','Age / sex'),ys],[L('İsteyen','Requested by'),m.istem],
-    [L('Organ / doku','Organ / tissue'),m.organ],[L('Örnek türü','Specimen type'),m.biyopsi],[L('Ön tanı','Clinical/histological diagnosis'),m.onTani],[L('Tümör hücre oranı','Tumour cell content'),m.tumor?(String(m.tumor).includes('%')?m.tumor:'%'+m.tumor):''],[L('Fiksasyon','Fixation'),m.fiks],
+    [L('Organ / doku','Organ / tissue'),m.organ],[L('Örnek türü','Specimen type'),m.biyopsi],[L('Ön tanı','Clinical/histological diagnosis'),m.onTani],[L('Tümör hücre oranı','Tumour cell content'),m.tumor?(String(m.tumor).includes('%')?m.tumor:L('%'+m.tumor,m.tumor+'%')):''],[L('Fiksasyon','Fixation'),m.fiks],
     [L('HER2 IHC','HER2 IHC'),c.p.ihc?m.ihc:''],[L('İlgili IHC / bulgular','Related IHC / findings'),m.ihcNot]].filter(r=>r[1]);
 }
 function probeLabel(c){ const p=c.p; return p.tip==='ba' ? p.gen+L(' break-apart',' break-apart') : (c.tek? p.hedef+L(' (tek prob)',' (single probe)') : p.hedef+' / '+p.kontrol); }
