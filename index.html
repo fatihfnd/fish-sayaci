@@ -77,7 +77,7 @@ button.dan{color:#ff8a8a}
 #res{min-height:40px;text-align:center;max-width:760px}
 #res b{font-size:18px}#res small{display:block;color:var(--mut);font-size:13px}
 #res .warn{color:var(--warn);font-size:13px;display:block;margin-top:2px}
-.pos{color:#ff8080}.neg{color:#7fd8a8}.eq{color:var(--warn)}
+.pos{color:#ff8080}.neg{color:#7fd8a8}.eq{color:var(--warn)}.ref{color:var(--ink)}.refk{display:block;margin-top:6px;font-size:12px;color:var(--mut);max-width:760px;text-align:left}.refk summary{cursor:pointer;text-align:center;font-size:13px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:840px;min-height:24px}
 .chip{font-size:13px;padding:2px 7px;border:1px solid var(--line);border-radius:10px;color:var(--mut);font-variant-numeric:tabular-nums}
 #paused{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,7,10,.72);font-size:28px;color:var(--warn);letter-spacing:1px;pointer-events:none}
@@ -344,6 +344,9 @@ body.touch #tz{display:block}
 const LANG=(()=>{ try{ const st=JSON.parse(localStorage.getItem('fishSayaci_v2_set')||'{}'); const l=st.lang||'auto'; if(l==='tr'||l==='en') return l; }catch(e){} return ((navigator.language||'tr').toLowerCase().startsWith('tr'))?'tr':'en'; })();
 const EN=LANG==='en';
 const L=(t,e)=>EN?e:t;
+/* Google Play sürümü: otomatik yorum yok; ölçümler + kılavuz eşikleri referans olarak (karar patoloğa ait) */
+const PLAY=!!window.FISH_PLAY;
+const RESL=()=>PLAY?L('Sayım özeti','Count summary'):L('Sonuç','Result');
 const DOMT={"Ara: rapor no, hasta, blok, kurum, prob…": "Search: report no, patient, block, institution, probe…", "Atamak istediğin tuşa bas": "Press the key you want to assign", "Ayarlar": "Settings", "Açık": "On", "Açık (Android)": "On (Android)", "Açık (önerilir)": "On (recommended)", "Açılışta sorma, son kullanıcıyla başla": "Don’t ask at startup, start with the last user", "Barkod": "Barcode", "Barkod okut": "Scan barcode", "Barkodu çerçeveye getirin": "Bring the barcode into the frame", "Boş hücre": "Empty cell", "DURAKLATILDI": "PAUSED", "Devam edenler": "In progress", "Duraklat": "Pause", "Duraklat / devam": "Pause / resume", "Ekle": "Add", "Esc: iptal": "Esc: cancel", "Evet": "Yes", "Excel dosyası (bu olgu)": "Excel file (this case)", "Excel dosyası (özet)": "Excel file (summary)", "FISHtap": "FISHtap", "Fener": "Torch", "Geri al": "Undo", "Her hücrede numara": "Cell number every cell", "Her hücrede sayılar": "Counts every cell", "Her zaman üstte kalan küçük pencere": "Small always-on-top window", "Hücreler": "Cells", "Kabul et": "Accept", "Kabul etme (uyarı sesi)": "Don’t accept (warning beep)", "Kamerayla barkod okut": "Scan a barcode with the camera", "Kapalı": "Off", "Kapat": "Close", "Kaydet": "Save", "Kayıt klasörü": "Save folder", "Kayıt klasörünü aç": "Open save folder", "Kayıtlar": "Records", "Kayıtlı olgular": "Saved cases", "Kim sayıyor? Her kullanıcı yalnızca kendi olgularını görür.": "Who is counting? Each user sees only their own cases.", "Klasör": "Folder", "Klasörü aç": "Open folder", "Kullanıcı değiştir": "Switch user", "Küçük pencere": "Small window", "Listeyi kopyala": "Copy list", "Menü": "Menu", "Metni kopyala": "Copy text", "Olgu bilgileri": "Case details", "Olguyu kaydet (kayıtlar + Excel dosyaları)": "Save the case (records + Excel files)", "Parlaklık": "Brightness", "Prob — değiştirmek için seçin": "Probe — select to change", "Rapor": "Report", "Rapor metnini panoya kopyala (HBYS'ye yapıştırmak için)": "Copy report text to clipboard (to paste into the LIS)", "Rapor önizleme": "Report preview", "Raporu göster, yazdır, kaydet": "Show, print and save the report", "Sadece hedefte": "Only at target", "Sayılan hücreler": "Counted cells", "Sayım": "Counting", "Sayımı duraklat / devam": "Pause / resume counting", "Ses": "Voice", "Ses düzeyi": "Volume", "Ses ve ekran": "Sound and display", "Sesli okuma": "Spoken feedback", "Sesli sayım": "Voice counting", "Sesli sayım: '2 yeşil 3 kırmızı yeni hücre', 'geri al'": "Voice counting: '2 green 3 red next cell', 'undo'", "Shift basılıyken sinyal tuşu bu kadar ekler (küme)": "With Shift held, a signal key adds this many (cluster)", "Shift ile ekleme": "Shift adds", "Son işlemi geri al": "Undo last action", "Sonuçlananlar": "Finalized", "Sonuçlandır ve kaydet": "Finalize and save", "Tabloyu kopyala": "Copy table", "Tam ekran": "Full screen", "Tamam": "Done", "Telefondaki kayıtları bilgisayardaki programa taşımak için: telefonda \"Yedek al\", dosyayı bilgisayara gönder, programda \"Yedek yükle\".": "To move phone records to the desktop program: tap \"Back up\" on the phone, send the file to the computer, then \"Restore backup\" in the program.", "Titreşim": "Vibration", "Tuş atamaları": "Key bindings", "Tüm olgular": "All cases", "Uygulama olarak yükle": "Install as app", "Varsayılan değerlendiren": "Default evaluator", "Varsayılan tuşlara dön": "Restore default keys", "Vazgeç": "Cancel", "Yazdır / PDF": "Print / PDF", "Yedek al (dışa aktar)": "Back up (export)", "Yedek yükle (içe aktar)": "Restore backup (import)", "Yeni kullanıcı: ad soyad": "New user: full name", "Yeni olgu": "New case", "Yöntem": "Method", "dosyasında tutulur. \"Kaydet\" ve \"Sonuçlandır\" her olguyu ayrı bir Excel dosyasına yazar ve": "keeps the records. \"Save\" and \"Finalize\" write each case to its own Excel file and update", "dosyasını günceller. Excel'de açık bir dosya güncellenemez: önce Excel'i kapatın.": ". A file that is open in Excel cannot be updated: close Excel first.", "Kayıtlar <b>kayitlar.json</b>": "Records", "veya fare tuşuna tıkla": "or click a mouse button", "örn. Dr. Ad Soyad": "e.g. Dr. First Last", "İmleci kilitle": "Lock pointer", "İmleç kilitli — çıkmak için Esc": "Pointer locked — press Esc to exit", "Dil": "Language", "Otomatik (telefon / sistem dili)": "Automatic (device language)", "Hakkında": "About"};
 function i18nDom(root){
   if(!EN) return;
@@ -500,7 +503,19 @@ function stats(c){
     tmin=tmin==null?t:Math.min(tmin,t); tmax=tmax==null?t:Math.max(tmax,t); kmin=kmin==null?k:Math.min(kmin,k); kmax=kmax==null?k:Math.max(kmax,k); if(t<k) del++; });
   return {n,T,K,mT:n?T/n:null,mK:n&&!c.tek?K/n:null,q:(!c.tek&&K)?T/K:null,tmin,tmax,kmin,kmax,delPct:n?del/n*100:null};
 }
-function interpret(c,s){
+function interpret(c,s){ const r=interpretFull(c,s); return (PLAY&&r)?measureOnly(c,s,r):r; }
+function measureOnly(c,s,r){
+  const p=c.p, H=p.hedef, K=p.kontrol; let sonuc, acik;
+  if(p.tip==='ba'){ const pc=L('%'+fmt(s.pct,1),fmt(s.pct,1)+'%');
+    sonuc=L('Pozitif hücre ','Positive cells ')+pc; acik=L('Pozitif hücre (ayrık + izole 3′) ','Positive cells (split + isolated 3′) ')+s.pos+'/'+s.n+' ('+pc+').'; }
+  else if(c.tek||s.q==null){ sonuc=L('Ort. ','Mean ')+H+' '+fmt(s.mT); acik=L('Ortalama ','Mean ')+H+' '+fmt(s.mT)+L(' sinyal/hücre (',' signals/cell (')+s.n+L(' hücre).',' cells).'); }
+  else { sonuc=H+'/'+K+' '+fmt(s.q); acik=H+'/'+K+L(' oranı ',' ratio ')+fmt(s.q)+L('; ortalama ','; mean ')+H+' '+fmt(s.mT)+', '+K+' '+fmt(s.mK)+L(' sinyal/hücre (',' signals/cell (')+s.n+L(' hücre).',' cells).')
+      +(p.kural==='del'?L(' Delesyon paterni gösteren hücre ',' Cells with deletion pattern ')+L('%'+fmt(s.delPct,1),fmt(s.delPct,1)+'%')+'.':''); }
+  let krit=r.krit;
+  if(p.kural==='her2meme'&&!c.tek) krit=L('ASCO/CAP 2018 (2023 güncellemesiyle teyit) meme HER2 çift prob ISH grupları: Grup 1 — oran ≥2,0 ve ort. HER2 ≥4,0; Grup 2 — oran ≥2,0 ve ort. HER2 <4,0; Grup 3 — oran <2,0 ve ort. HER2 ≥6,0; Grup 4 — oran <2,0 ve ort. HER2 4,0–5,9; Grup 5 — oran <2,0 ve ort. HER2 <4,0. Grup 2–4 eşzamanlı IHC ile değerlendirilir.','ASCO/CAP 2018 (affirmed 2023) breast HER2 dual-probe ISH groups: Group 1 — ratio ≥2.0 and mean HER2 ≥4.0; Group 2 — ratio ≥2.0 and mean HER2 <4.0; Group 3 — ratio <2.0 and mean HER2 ≥6.0; Group 4 — ratio <2.0 and mean HER2 4.0–5.9; Group 5 — ratio <2.0 and mean HER2 <4.0. Groups 2–4 are assessed with concurrent IHC.');
+  return {sonuc,d:'ref',acik,on:r.on,uyari:'',krit,extend:false};
+}
+function interpretFull(c,s){
   const p=c.p; if(!s.n) return null;
   const on=s.n<p.hucre, ihc=c.m.ihc||'';
   const R=(sonuc,d,acik,ek)=>Object.assign({sonuc,d,acik,on,uyari:'',krit:''},ek||{});
@@ -648,6 +663,7 @@ function render(){
   if(it){
     r='<b class="'+it.d+'">'+esc(it.sonuc)+'</b>'+(it.on?L(' <span style="color:var(--mut);font-size:13px">(ön değer — hedef ',' <span style="color:var(--mut);font-size:13px">(preliminary — target ')+esc(p.hucre)+L(' hücre)</span>',' cells)</span>'):'')+'<small>'+esc(it.acik)+'</small>';
     if(it.uyari) r+='<span class="warn">'+esc(it.uyari)+'</span>';
+    if(PLAY&&it.krit) r+='<details class="refk"'+(window.__refOpen?' open':'')+' ontoggle="window.__refOpen=this.open"><summary>'+L('Referans eşikler (kılavuz)','Reference cut-offs (guideline)')+'</summary>'+esc(it.krit)+'</details>';
     if(it.extend) r+=L('<button id="bExt" class="ui" style="margin-top:6px">Hedefi 100 hücre yap</button>','<button id="bExt" class="ui" style="margin-top:6px">Set target to 100 cells</button>');
   }
   $('res').innerHTML=r;
@@ -844,9 +860,9 @@ function repHtml(c){
   h+=L('<h3>Yöntem</h3><table>','<h3>Method</h3><table>')+tr([[L('Yöntem','Method'),c.yontem==='FISH'?L('Floresan in situ hibridizasyon (FISH)','Fluorescence in situ hybridization (FISH)'):L('Kromojenik in situ hibridizasyon (CISH)','Chromogenic in situ hybridization (CISH)')],[L('Prob','Probe'),probeLabel(c)+(c.p.tip!=='ba'&&!c.tek?L(' (çift renkli)',' (dual colour)'):'')],[L('Kit','Kit'),m.kit]].filter(r=>r[1]))+'</table>';
   h+=L('<h3>Sayım sonuçları</h3><table class="num">','<h3>Count results</h3><table class="num">')+tr(resRows(c,s))+'</table>';
   if(it){
-    h+=L('<div class="res">SONUÇ: ','<div class="res">RESULT: ')+esc(it.sonuc)+(it.on?L(' — ön değer, hedef ',' — preliminary, target ')+esc(c.p.hucre)+L(' hücreye ulaşılmadı',' cells not reached'):'')+'<small>'+esc(it.acik)+'</small></div>';
+    h+='<div class="res">'+(PLAY?L('SAYIM ÖZETİ: ','COUNT SUMMARY: '):L('SONUÇ: ','RESULT: '))+esc(it.sonuc)+(it.on?L(' — ön değer, hedef ',' — preliminary, target ')+esc(c.p.hucre)+L(' hücreye ulaşılmadı',' cells not reached'):'')+'<small>'+esc(it.acik)+'</small></div>';
     if(it.uyari) h+='<p class="crit"><b>Not:</b> '+esc(it.uyari)+'</p>';
-    h+=L('<p class="crit"><b>Değerlendirme ölçütü:</b> ','<p class="crit"><b>Criteria:</b> ')+esc(it.krit)+'</p>';
+    h+=(PLAY?L('<p class="crit"><b>Referans eşikler (kılavuz):</b> ','<p class="crit"><b>Reference cut-offs (guideline):</b> '):L('<p class="crit"><b>Değerlendirme ölçütü:</b> ','<p class="crit"><b>Criteria:</b> '))+esc(it.krit)+(PLAY?L(' Yorum ve sonuç raporu düzenleyen patoloğa aittir.',' Interpretation and result rest with the reporting pathologist.'):'')+'</p>';
   } else h+=L('<p>Henüz hücre sayılmadı.</p>','<p>No cells counted yet.</p>');
   if(m.not) h+=L('<h3>Açıklama</h3><div class="pre">','<h3>Comment</h3><div class="pre">')+esc(m.not)+'</div>';
   h+=L('<div class="sign"><span>Değerlendiren: <b>','<div class="sign"><span>Evaluated by: <b>')+esc(m.degerlendiren||'')+L('</b></span><span>Tarih: ','</b></span><span>Date: ')+esc(trDate(m.tarih)||trDate(today()))+'</span></div>';
@@ -858,7 +874,7 @@ function repText(c){
   infoRows(c).forEach(r=>t+=r[0]+': '+r[1]+'\n');
   t+=L('\nYöntem: ','\nMethod: ')+c.yontem+' — '+probeLabel(c)+(m.kit?' ('+m.kit+')':'')+'\n';
   resRows(c,s).forEach(r=>t+=r[0]+': '+r[1]+'\n');
-  if(it){ t+=L('\nSONUÇ: ','\nRESULT: ')+it.sonuc+(it.on?L(' (ön değer)',' (preliminary)'):'')+'\n'+it.acik+'\n'; if(it.uyari) t+=L('Not: ','Note: ')+it.uyari+'\n'; t+=L('Ölçüt: ','Criteria: ')+it.krit+'\n'; }
+  if(it){ t+='\n'+(PLAY?L('SAYIM ÖZETİ: ','COUNT SUMMARY: '):L('SONUÇ: ','RESULT: '))+it.sonuc+(it.on?L(' (ön değer)',' (preliminary)'):'')+'\n'+it.acik+'\n'; if(it.uyari) t+=L('Not: ','Note: ')+it.uyari+'\n'; t+=(PLAY?L('Referans eşikler: ','Reference cut-offs: '):L('Ölçüt: ','Criteria: '))+it.krit+'\n'; }
   if(m.not) t+=L('\nAçıklama: ','\nComment: ')+m.not+'\n';
   t+=L('\nDeğerlendiren: ','\nEvaluated by: ')+(m.degerlendiren||'')+L('  Tarih: ','  Date: ')+(trDate(m.tarih)||trDate(today()));
   return t;
@@ -907,10 +923,10 @@ function caseCsv(c){
   const s=stats(c), it=interpret(c,s), j=a=>a.map(csvq).join(';')+'\n';
   let t=j([L('Kurum','Institution'),c.m.kurum||''])+j([L('Rapor no','Report no'),c.m.raporNo||''])+j([L('Blok','Block'),c.m.blok||''])+j([L('Hasta','Patient'),c.m.hasta||''])+j([L('Protokol','Protocol'),c.m.protokol||''])+j([L('Organ','Organ'),c.m.organ||''])+j([L('Örnek türü','Specimen type'),c.m.biyopsi||''])+j([L('Ön tanı','Clinical/histological diagnosis'),c.m.onTani||''])+j([L('Yöntem','Method'),c.yontem])+j([L('Prob','Probe'),probeLabel(c)])+j([L('Kit','Kit'),c.m.kit||'']);
   resRows(c,s).forEach(r=>t+=j(r));
-  t+=j([L('Sonuç','Result'),it?it.sonuc:''])+j([L('Değerlendiren','Evaluated by'),c.m.degerlendiren||''])+j([L('Tarih','Date'),trDate(c.m.tarih)])+'\n';
+  t+=j([RESL(),it?it.sonuc:''])+j([L('Değerlendiren','Evaluated by'),c.m.degerlendiren||''])+j([L('Tarih','Date'),trDate(c.m.tarih)])+'\n';
   return t+cellTable(c,';');
 }
-const SUMH=[L('Tarih','Date'),L('Kurum','Institution'),L('Rapor no','Report no'),L('Blok','Block'),L('Hasta','Patient'),L('Protokol','Protocol'),L('Organ','Organ'),L('Örnek türü','Specimen type'),L('Ön tanı','Clinical/histological diagnosis'),L('Yöntem','Method'),L('Prob','Probe'),L('Kit','Kit'),L('Hücre','Cell'),L('Ort. hedef','Mean target'),L('Ort. kontrol','Mean control'),L('Oran','Ratio'),L('Pozitif %','Positive %'),L('Sonuç','Result'),L('Durum','Status'),L('Değerlendiren','Evaluated by')];
+const SUMH=[L('Tarih','Date'),L('Kurum','Institution'),L('Rapor no','Report no'),L('Blok','Block'),L('Hasta','Patient'),L('Protokol','Protocol'),L('Organ','Organ'),L('Örnek türü','Specimen type'),L('Ön tanı','Clinical/histological diagnosis'),L('Yöntem','Method'),L('Prob','Probe'),L('Kit','Kit'),L('Hücre','Cell'),L('Ort. hedef','Mean target'),L('Ort. kontrol','Mean control'),L('Oran','Ratio'),L('Pozitif %','Positive %'),RESL(),L('Durum','Status'),L('Değerlendiren','Evaluated by')];
 function sumRow(c){
   const s=stats(c), it=interpret(c,s), ba=c.p.tip==='ba';
   return [trDate(c.m.tarih),c.m.kurum,c.m.raporNo,c.m.blok,c.m.hasta,c.m.protokol,c.m.organ,c.m.biyopsi,c.m.onTani,c.yontem,probeLabel(c),c.m.kit,s.n,
@@ -977,7 +993,7 @@ function xlsx(sheets){
     .concat(sheets.map((s,i)=>({name:'xl/worksheets/sheet'+(i+1)+'.xml',data:sheetXml(s)}))));
 }
 const r3 = x => (x==null||!isFinite(x)) ? '' : Math.round(x*1000)/1000;
-const SUMX=[L('Tarih','Date'),L('Kurum','Institution'),L('Rapor no','Report no'),L('Blok','Block'),L('Hasta','Patient'),L('Protokol','Protocol'),L('Yaş','Age'),L('Cinsiyet','Sex'),L('İsteyen','Requested by'),L('Organ','Organ'),L('Örnek türü','Specimen type'),L('Ön tanı','Clinical/histological diagnosis'),L('Tümör %','Tumour %'),L('HER2 IHC','HER2 IHC'),L('Yöntem','Method'),L('Prob','Probe'),L('Kit','Kit'),L('Hücre','Cell'),L('Ort. hedef','Mean target'),L('Ort. kontrol','Mean control'),L('Oran','Ratio'),L('Delesyon paterni %','Deletion pattern %'),'Normal',L('Ayrık','Split'),L('İzole 3′','Isolated 3′'),L('Diğer','Other'),L('Pozitif %','Positive %'),L('Sonuç','Result'),L('Durum','Status'),L('Değerlendiren','Evaluated by')];
+const SUMX=[L('Tarih','Date'),L('Kurum','Institution'),L('Rapor no','Report no'),L('Blok','Block'),L('Hasta','Patient'),L('Protokol','Protocol'),L('Yaş','Age'),L('Cinsiyet','Sex'),L('İsteyen','Requested by'),L('Organ','Organ'),L('Örnek türü','Specimen type'),L('Ön tanı','Clinical/histological diagnosis'),L('Tümör %','Tumour %'),L('HER2 IHC','HER2 IHC'),L('Yöntem','Method'),L('Prob','Probe'),L('Kit','Kit'),L('Hücre','Cell'),L('Ort. hedef','Mean target'),L('Ort. kontrol','Mean control'),L('Oran','Ratio'),L('Delesyon paterni %','Deletion pattern %'),'Normal',L('Ayrık','Split'),L('İzole 3′','Isolated 3′'),L('Diğer','Other'),L('Pozitif %','Positive %'),RESL(),L('Durum','Status'),L('Değerlendiren','Evaluated by')];
 function sumRowX(c){
   const s=stats(c), it=interpret(c,s), ba=c.p.tip==='ba', m=c.m, num=v=>{ const x=parseFloat(String(v||'').replace(',','.').replace('%','')); return isFinite(x)?x:(v||''); };
   return [trDate(m.tarih),m.kurum,m.raporNo,m.blok,m.hasta,m.protokol,num(m.yas),m.cinsiyet,m.istem,m.organ,m.biyopsi,m.onTani,num(m.tumor),c.p.ihc?m.ihc:'',c.yontem,probeLabel(c),m.kit,s.n,
@@ -993,7 +1009,7 @@ function caseXlsx(c){
   const res=[[L('Değerlendirilen hücre','Cells evaluated'),s.n]];
   if(c.p.tip==='ba'){ res.push(['Normal',s.k.n],[L('Ayrık','Split'),s.k.s],[L('İzole 3′','Isolated 3′'),s.k.i],[L('Diğer / atipik','Other / atypical'),s.k.x],[L('Pozitif hücre %','Positive cells %'),r3(s.pct)]); }
   else { res.push([L('Ortalama ','Mean ')+c.p.hedef,r3(s.mT)],[c.p.hedef+L(' aralığı',' range'),s.tmin+'–'+s.tmax]); if(!c.tek){ res.push([L('Ortalama ','Mean ')+c.p.kontrol,r3(s.mK)],[c.p.kontrol+L(' aralığı',' range'),s.kmin+'–'+s.kmax],[c.p.hedef+'/'+c.p.kontrol+L(' oranı',' ratio'),r3(s.q)]); if(c.p.kural==='del') res.push([L('Delesyon paterni %','Deletion pattern %'),r3(s.delPct)]); } }
-  const tail=[[L('Sonuç','Result'),it?it.sonuc:''],[L('Açıklama','Comment'),it?it.acik:''],[L('Ölçüt','Criteria'),it?it.krit:''],[L('Not','Note'),c.m.not||''],[L('Değerlendiren','Evaluated by'),c.m.degerlendiren||''],[L('Tarih','Date'),trDate(c.m.tarih)]].filter(r=>r[1]);
+  const tail=[[RESL(),it?it.sonuc:''],[L('Açıklama','Comment'),it?it.acik:''],[PLAY?L('Referans eşikler','Reference cut-offs'):L('Ölçüt','Criteria'),it?it.krit:''],[L('Not','Note'),c.m.not||''],[L('Değerlendiren','Evaluated by'),c.m.degerlendiren||''],[L('Tarih','Date'),trDate(c.m.tarih)]].filter(r=>r[1]);
   const olgu=[{c:[L('Alan','Field'),L('Değer','Value')],b:1}].concat(info,[['',''],{c:[L('Sayım','Count'),''],b:1}],res,[['','']],tail);
   let cells;
   if(c.p.tip==='ba') cells=[{c:[L('Hücre','Cell'),L('Sınıf','Class')],b:1}].concat(c.cells.map((x,i)=>[i+1,{n:'Normal',s:L('Ayrık','Split'),i:L('İzole 3′','Isolated 3′'),x:L('Diğer','Other')}[x.k]]));
@@ -1535,7 +1551,7 @@ $('whoList').addEventListener('click',e=>{
 $('bUser').onclick=()=>{ blurAll(); openWho(); };
 
 /* ---- dil seçimi ve uyarı ---- */
-const DISC=L('FISHtap tıbbi cihaz değildir. Otomatik yorumlar yayımlanmış kılavuz eşiklerine dayanır ve yalnızca bilgilendirme amaçlıdır; tanı ve raporlama kararı raporu düzenleyen patoloğa aittir.',
+const DISC=PLAY?L('FISHtap tıbbi cihaz değildir; bir sayım ve hesap aracıdır. Sonuç yorumu yapmaz; gösterilen kılavuz eşikleri yalnızca referanstır. Tanı ve raporlama kararı raporu düzenleyen patoloğa aittir.','FISHtap is not a medical device; it is a counting and calculation tool. It does not interpret results; the guideline cut-offs shown are for reference only. The diagnostic and reporting decision rests with the reporting pathologist.'):L('FISHtap tıbbi cihaz değildir. Otomatik yorumlar yayımlanmış kılavuz eşiklerine dayanır ve yalnızca bilgilendirme amaçlıdır; tanı ve raporlama kararı raporu düzenleyen patoloğa aittir.',
              'FISHtap is not a medical device. Automatic interpretations are based on published guideline cut-offs and are for information only; the diagnostic and reporting decision rests with the reporting pathologist.');
 const APPVER='6.0';
 $('whoDisc').textContent=DISC;
